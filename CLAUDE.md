@@ -5,11 +5,16 @@ read: summary, transcript, shot list, audio and one merged timeline. Learning is
 
 ## Read before changing anything
 
-- `docs/source/3 - Video Analyser Design.pdf`: the approved design, and the authority when the plan
-  and the code disagree.
-- `docs/source/2 - Video Analyser Requirements.pdf`: FR-1 to FR-13, NFR-1 to NFR-5.
-- `docs/source/1 - Video Analyser Research.pdf`: where every choice comes from.
+Each paper is in `docs/source/` as a PDF and as the `.md` it was made from; read the `.md`.
+
+- `3 - Video Analyser Design`: the approved design, and the authority when the plan and the code
+  disagree.
+- `2 - Video Analyser Requirements`: FR-1 to FR-13, NFR-1 to NFR-5.
+- `1 - Video Analyser Research` (version 2): where every choice comes from, and the four criteria
+  the Gemini comparison is scored on.
 - `docs/analysis.md`: how the three fit together, and the open decisions.
+- `docs/screens/`: the four mockups; `docs/screens/source/` has their HTML, colours, fonts and the
+  Console & Tape direction.
 - `docs/superpowers/plans/2026-11-25-video-analyser-delivery-1.md`: the plan in flight.
 
 ## How we work

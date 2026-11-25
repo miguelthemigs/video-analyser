@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Steps as they run</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..600&family=Jost:wght@300;400;500&family=Michroma&family=Martian+Mono:wdth,wght@75..112.5,300..500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A1024}
+[style*="Martian"]{font-stretch:87.5%}
+html{scrollbar-color:#2A3658 #0A1024}
+::selection{background:#5BE49B;color:#0A1024}
+a{color:#E6EAF4}a:hover{color:#FFFFFF}
+a:focus-visible,button:focus-visible{outline:2px solid #5BE49B;outline-offset:3px}
+</style>
+</helmet>
+<div style="min-height: 1000px; background: #0A1024; color: #E6EAF4; font-family: 'Jost', system-ui, sans-serif; display: flex; flex-direction: column;">
+
+  <header style="border-bottom: 1px solid #1C2748;">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 0 32px; height: 60px; display: flex; align-items: center; gap: 40px; flex-wrap: wrap;">
+      <span style="font-family: 'Michroma', sans-serif; font-weight: 400; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;">Video Analyser</span>
+      <nav aria-label="Main" style="display: flex; gap: 28px;">
+        <a href="1-new-analysis.html" aria-current="page" style="display: flex; align-items: center; gap: 8px; font-family: 'Michroma', sans-serif; font-weight: 400; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none; color: #E6EAF4;"><span style="width: 6px; height: 6px; border-radius: 50%; background: #5BE49B;"></span>Analyse</a>
+        <a href="4-past-runs.html" style="display: flex; align-items: center; gap: 8px; font-family: 'Michroma', sans-serif; font-weight: 400; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none; color: #A9B3CC;"><span style="width: 6px; height: 6px; border-radius: 50%; border: 1px solid #4A5677; box-sizing: border-box;"></span>Runs</a>
+      </nav>
+      <span style="margin-left: auto; font-family: 'Michroma', sans-serif; font-weight: 400; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: #7A86A6;">Example data</span>
+    </div>
+  </header>
+
+  <main style="width: 100%; max-width: 1200px; margin: 0 auto; padding: 48px 32px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 40px;">
+
+    <div style="display: flex; align-items: flex-end; gap: 48px; flex-wrap: wrap;">
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <span style="font-family: 'Michroma', sans-serif; font-weight: 400; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: #7A86A6;">Elapsed</span>
+        <span style="font-family: 'Bodoni Moda', serif; font-weight: 400; font-size: 112px; line-height: 0.9; letter-spacing: -0.01em; font-variant-numeric: tabular-nums;">00:21</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 18px; flex-grow: 1; padding-bottom: 6px;">
+        <h1 style="font-family: 'Bodoni Moda', serif; margin: 0; display: flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 400; letter-spacing: -0.015em;"><span style="width: 8px; height: 8px; border-radius: 50%; background: #5BE49B;" aria-hidden="true"></span>Analysing morning-routine.mp4</h1>
+        <dl style="margin: 0; display: flex; gap: 40px; flex-wrap: wrap;">
+          <div style="display: flex; flex-direction: column; gap: 4px;"><dt style="font-family: 'Michroma', sans-serif; font-weight: 400; font-size: 8px; letter-spacing: 0.14em; text-transform: uppercase; color: #7A86A6;">Cost so far</dt><dd style="margin: 0; font-family: 'Martian Mono', monospace; font-size: 15px; font-variant-numeric: tabular-nums;">$0.21</dd></div>
+          <div style="display: flex; flex-direction: column; gap: 4px;"><dt style="font-family: 'Michroma', sans-serif; font-weight: 400; font-size: 8px; letter-spacing: 0.14em; text-transform: uppercase; color: #7A86A6;">Tokens</dt><dd style="margin: 0; font-family: 'Martian Mono', monospace; font-size: 15px; font-variant-numeric: tabular-nums;">18 402</dd></div>
+          <div style="display: flex; flex-direction: column; gap: 4px;"><dt style="font-family: 'Michroma', sans-serif; font-weight: 400; font-size: 8px; letter-spacing: 0.14em; text-transform: uppercase; color: #7A86A6;">Shot calls</dt><dd style="margin: 0; font-family: 'Martian Mono', monospace; font-size: 15px; font-variant-numeric: tabular-nums;">3 of 5 done</dd></div>
+          <div style="display: flex; flex-direction: column; gap: 4px;"><dt style="font-family: 'Michroma', sans-serif; font-weight: 400; font-size: 8px; letter-spacing: 0.14em; text-transform: uppercase; color: #7A86A6;">Models</dt><dd style="margin: 0; font-family: 'Martian Mono', monospace; font-size: 15px;">Opus · Opus</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <section aria-label="The workflow as a console" style="border: 1px solid #2A3658; background: #0F1730; display: flex; flex-wrap: wrap;">
+      <sc-for list="{{ banks }}" as="bank" hint-placeholder-count="4">
+        <div style="{{ bank.box }}">
+          <div style="display: flex; flex-direction: column; gap: 4px; padding: 0 14px 14px; border-bottom: 1px solid #2A3658;">
+            <span style="font-family: 'Michroma', sans-serif; font-weight: 400; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase;">{{ bank.name }}</span>
+            <span style="font-size: 12px; color: #7A86A6;">{{ bank.note }}</span>
+          </div>
+          <div style="display: flex; flex-grow: 1;">
+            <sc-for list="{{ bank.strips }}" as="s" hint-placeholder-count="3">
+              <button type="button" aria-label="{{ s.label }}" style="{{ s.box }}">
+                <span style="{{ s.led }}"></span>
+                <span style="font-family: 'Michroma', sans-serif; font-weight: 400; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: #E6EAF4; white-space: nowrap;">{{ s.name }}</span>
+                <span style="position: relative; width: 22px; height: 140px; display: flex; justify-content: center;">
+                  <span style="position: absolute; top: 0; bottom: 0; left: 0; width: 5px; background-image: linear-gradient(#2A3658 1px, transparent 1px); background-size: 5px 14px;"></span>
+                  <span style="position: absolute; top: 0; bottom: 0; right: 0; width: 5px; background-image: linear-gradient(#2A3658 1px, transparent 1px); background-size: 5px 14px;"></span>
+                  <span style="width: 6px; height: 100%; background: #141E3C; display: flex; flex-direction: column; justify-content: flex-end;">
+                    <span style="{{ s.fill }}"></span>
+                  </span>
+                </span>
+                <span style="font-family: 'Martian Mono', monospace; font-size: 12px; color: #E6EAF4; white-space: nowrap; font-variant-numeric: tabular-nums;">{{ s.value }}</span>
+                <span style="{{ s.timeStyle }}">{{ s.time }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </section>
+
+    <div style="display: flex; gap: 14px; flex-wrap: wrap; margin-top: -24px; font-size: 12px; color: #7A86A6;">
+      <span style="display: flex; align-items: center; gap: 8px;"><span style="width: 7px; height: 7px; border-radius: 50%; background: #C9D2E6;"></span>Done</span>
+      <span style="display: flex; align-items: center; gap: 8px;"><span style="width: 7px; height: 7px; border-radius: 50%; background: #5BE49B;"></span>Running</span>
+      <span style="display: flex; align-items: center; gap: 8px;"><span style="width: 7px; height: 7px; border-radius: 50%; background: #E8B04B;"></span>Retrying</span>
+      <span style="display: flex; align-items: center; gap: 8px;"><span style="width: 7px; height: 7px; border-radius: 50%; border: 1px solid #4A5677; box-sizing: border-box;"></span>Waiting</span>
+      <span style="margin-left: auto;">Read left to right. Strips in one bank run at the same time.</span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px; align-items: start;">
+      <section aria-labelledby="selected-title" style="border-top: 1px solid #2A3658; padding-top: 20px; display: flex; flex-direction: column; gap: 16px;">
+        <div style="display: flex; align-items: baseline; gap: 16px;">
+          <h2 id="selected-title" style="font-family: 'Bodoni Moda', serif; margin: 0; font-size: 18px; font-weight: 400;">Frames</h2>
+          <span style="font-size: 14px; color: #A9B3CC;">first, middle and last per shot · SigLIP 2 removed 3 near-duplicates</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px;">
+          <sc-for list="{{ frames }}" as="f" hint-placeholder-count="11">
+            <figure style="margin: 0; display: flex; flex-direction: column; gap: 6px;">
+              <div style="aspect-ratio: 16 / 9; border: 1px solid #4A5677; background: #141E3C;"></div>
+              <figcaption style="font-family: 'Martian Mono', monospace; font-size: 11px; color: #7A86A6; font-variant-numeric: tabular-nums;">{{ f }}</figcaption>
+            </figure>
+          </sc-for>
+        </div>
+      </section>
+
+      <section aria-labelledby="log-title" style="border-top: 1px solid #2A3658; padding-top: 20px; display: flex; flex-direction: column; gap: 14px;">
+        <h2 id="log-title" style="font-family: 'Bodoni Moda', serif; margin: 0; font-size: 18px; font-weight: 400;">Log</h2>
+        <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column;">
+          <sc-for list="{{ log }}" as="l" hint-placeholder-count="9">
+            <li style="display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; padding: 7px 0; border-bottom: 1px solid #1C2748; font-family: 'Martian Mono', monospace; font-size: 12px; line-height: 1.5; font-variant-numeric: tabular-nums;">
+              <span style="color: #7A86A6;">{{ l.t }}</span><span style="{{ l.style }}">{{ l.text }}</span>
+            </li>
+          </sc-for>
+        </ol>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const colours = { done: '#C9D2E6', running: '#5BE49B', retry: '#E8B04B', waiting: 'transparent' };
+    const fills = { done: 100, running: 62, retry: 34, waiting: 0 };
+    const strip = (name, value, time, state, selected) => ({
+      name: name, value: value, time: time,
+      label: name + ', ' + state + ', ' + value,
+      box: 'flex: 1 1 0; min-width: 76px; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 18px 6px 16px; border: none; border-right: 1px solid #1C2748; background: ' + (selected ? '#141E3C' : 'transparent') + '; box-shadow: ' + (selected ? 'inset 0 0 0 1px #A9B3CC' : 'none') + '; color: inherit; font: inherit; cursor: pointer;',
+      led: 'width: 8px; height: 8px; border-radius: 50%; box-sizing: border-box; ' + (state === 'waiting' ? 'border: 1px solid #4A5677;' : 'background: ' + colours[state] + ';'),
+      fill: 'display: block; width: 100%; height: ' + fills[state] + '%; background: ' + colours[state] + ';',
+      timeStyle: 'font-family: \'Martian Mono\', monospace; font-size: 11px; font-variant-numeric: tabular-nums; color: ' + (state === 'running' ? '#5BE49B' : state === 'retry' ? '#E8B04B' : '#7A86A6') + ';'
+    });
+    const bank = (name, note, strips, grow, last) => ({
+      name: name, note: note, strips: strips,
+      box: 'flex: ' + grow + ' 1 ' + Math.max(grow * 84, 120) + 'px; min-width: 0; display: flex; flex-direction: column; padding-top: 16px;' + (last ? '' : ' border-right: 1px solid #2A3658;')
+    });
+    return {
+      banks: [
+        bank('Measure', '4 tools at once', [
+          strip('ffmpeg', '4 cuts', '3.1 s', 'done'),
+          strip('Parakeet', '58 words', '9.8 s', 'done'),
+          strip('PANNs', '3 sounds', '6.4 s', 'done'),
+          strip('librosa', '96 BPM', '2.2 s', 'done')
+        ], 4),
+        bank('Code', 'in order', [
+          strip('Merge', '5 shots', '0.1 s', 'done'),
+          strip('Frames', '11 kept', '4.2 s', 'done', true)
+        ], 2),
+        bank('Claude', 'one call per shot, at once', [
+          strip('Shot 1', '2 940 tk', '8.9 s', 'done'),
+          strip('Shot 2', '2 811 tk', '7.4 s', 'done'),
+          strip('Shot 3', 'writing', '7.0 s', 'running'),
+          strip('Shot 4', '3 102 tk', '9.1 s', 'done'),
+          strip('Shot 5', 'retry 1/1', '2.3 s', 'retry')
+        ], 5),
+        bank('Summary', 'waits for all', [
+          strip('Summary', '—', 'waiting', 'waiting')
+        ], 1, true)
+      ],
+      frames: ['S1 · 0', 'S1 · 74', 'S1 · 149', 'S2 · 150', 'S2 · 269', 'S3 · 270', 'S3 · 359', 'S3 · 449', 'S4 · 450', 'S4 · 599', 'S5 · 600'],
+      log: [
+        { t: '00:00', text: '4 tools started', style: 'color: #E6EAF4;' },
+        { t: '00:02', text: 'librosa · 96 BPM, 38 beats', style: 'color: #E6EAF4;' },
+        { t: '00:03', text: 'ffmpeg · 4 cuts, 1 silence', style: 'color: #E6EAF4;' },
+        { t: '00:06', text: 'PANNs · music, grinder, door', style: 'color: #E6EAF4;' },
+        { t: '00:10', text: 'Parakeet · 58 words', style: 'color: #E6EAF4;' },
+        { t: '00:10', text: 'merge · 5 shots', style: 'color: #E6EAF4;' },
+        { t: '00:14', text: 'frames · 11 kept, 5 shot calls started', style: 'color: #E6EAF4;' },
+        { t: '00:19', text: 'shot 5 rejected · empty "action", retrying once', style: 'color: #E8B04B;' },
+        { t: '00:21', text: 'shot 2 done · 2 811 tokens', style: 'color: #E6EAF4;' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

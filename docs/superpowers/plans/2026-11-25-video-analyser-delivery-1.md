@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.12 (uv), LangGraph, Pydantic 2, anthropic SDK, ffmpeg/ffprobe, parakeet-mlx, panns_inference, librosa, transformers (SigLIP 2), FastAPI + uvicorn, pytest; React 19 + Vite + TypeScript, Vitest, json-schema-to-typescript.
 
-**Spec:** `docs/source/3 - Video Analyser Design.pdf` (authority), `docs/source/2 - Video Analyser Requirements.pdf` (FR/NFR numbers), `docs/analysis.md` (disagreements and the choices taken here), mockups in `docs/screens/`.
+**Spec:** `docs/source/3 - Video Analyser Design.md` (authority), `docs/source/2 - Video Analyser Requirements.md` (FR/NFR numbers), `docs/source/1 - Video Analyser Research.md` (version 2: the four comparison criteria), `docs/analysis.md` (disagreements and the choices taken here), mockups in `docs/screens/` and their sources in `docs/screens/source/`.
 
 ## Global Constraints
 
@@ -22,6 +22,7 @@
 - Every step writes its file in `runs/<run id>/`; every Claude call logs model, input/output tokens, cost and seconds (NFR-2).
 - Models: `claude-opus-5-5` ($4 in / $20 out per million tokens) and `claude-sonnet-5-5` ($2 / $10). One setting for shot calls, one for the summary. Default Opus for both. `output_config.effort` is `"medium"` for both, so the comparison is fair.
 - No server-side model fallback: the run compares models, so a silent switch would spoil the comparison. A refusal counts as a rejected answer.
+- Every item in `timeline.json` has a start, an end and an id made by code (Research v2, "editing usefulness"): shots `1..N`, words `w1..`, sounds `s1..`, silences `q1..`, black ranges `b1..`. Beats are single frames and keep only a frame.
 - Only chosen frames and text go to the API (NFR-3). Tests never call the API.
 - Each part's licence (code and model weights) goes in `docs/licences.md` before it is installed; anything non-commercial or unclear stops the task and goes to the owner (NFR-5).
 
@@ -80,11 +81,11 @@ Run: `uv run pytest -v` → PASS. Commit `chore: project skeleton, ffmpeg and te
 **Interfaces:**
 - Produces (all Pydantic `BaseModel`s in `analyser/forms.py`; every `*_frame` is an int, every range is `[start, end)`):
   - `VideoInfo(file: str, frames: int, fps_num: int, fps_den: int, width: int, height: int, has_audio: bool)`
-  - `FrameRange(start_frame: int, end_frame: int)`
+  - `FrameRange(id: str, start_frame: int, end_frame: int)` (ids `q1..` for silences, `b1..` for black ranges)
   - `LoudnessPoint(frame: int, lufs: float)`
   - `FfmpegResult(cuts: list[int], black: list[FrameRange], silences: list[FrameRange], loudness: list[LoudnessPoint])`
-  - `Word(text: str, start_frame: int, end_frame: int, sentence: int)`
-  - `SoundTag(label: str, kind: Literal["music","effect"], start_frame: int, end_frame: int, score: float)`
+  - `Word(id: str, text: str, start_frame: int, end_frame: int, sentence: int)` (ids `w1..` in time order)
+  - `SoundTag(id: str, label: str, kind: Literal["music","effect"], start_frame: int, end_frame: int, score: float)` (ids `s1..` in time order)
   - `BeatsResult(tempo_bpm: float, beats: list[int])`
   - `Shot(id: int, start_frame: int, end_frame: int, words: list[int], sounds: list[int], beats: list[int], frames: list[int] = [])` (word/sound indices into the merged lists)
   - `TranscriptWord(Word)` + `shots: list[int]`, `crosses_cut: bool`
@@ -105,6 +106,11 @@ def test_clock_round_trip_ntsc():
     info = VideoInfo(file="x", frames=90, fps_num=30000, fps_den=1001, width=1, height=1, has_audio=True)
     assert seconds(30, info) == pytest.approx(1.001)
     assert to_frame(1.001, info) == 30
+
+def test_every_timeline_item_has_an_id():
+    # build a minimal Timeline with one shot, word, sound, silence; dump it and check every item
+    # under shots, transcript, audio.effects, audio.music, audio.silences has id, start_frame, end_frame
+    ...
 
 def test_shot_description_rejects_unknown_framing():
     with pytest.raises(ValidationError):
@@ -447,7 +453,7 @@ With FastAPI's `TestClient` and fake steps: `test_post_run_then_events_end_with_
 **Interfaces:**
 - Consumes: `web/src/contract.ts`, the routes of Task 14.
 - Produces: `formatTime(frame: number, fpsNum: number, fpsDen: number): string` (`"00:06.00"`); `<ChannelStrip step label status value seconds />`.
-- Look and copy: `docs/screens/1-new-analysis.png` and `docs/screens/2-steps-running.png`, the Design's Console & Tape. Dark navy panels, hairline rules, green only for live or pressable, amber for retry or failure. Banks left to right: Measure (4) · Code (merge, frames) · Claude (one strip per shot, added when frames finishes) · Summary. A meter fills only when its step's state changes; nothing moves on its own.
+- Look and copy: `docs/screens/1-new-analysis.png` and `docs/screens/2-steps-running.png`, the Design's Console & Tape. Take colours, fonts (Bodoni Moda, Jost, Michroma, Martian Mono) and spacing from `docs/screens/source/` (`direction.md` is the contract; the `.html` files are the drawn screens). Dark navy panels, hairline rules, green only for live or pressable, amber for retry or failure. Banks left to right: Measure (4) · Code (merge, frames) · Claude (one strip per shot, added when frames finishes) · Summary. A meter fills only when its step's state changes; nothing moves on its own.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -492,4 +498,4 @@ Ticking runs of two different videos keeps the button disabled; two of the same 
 
 ## After this plan
 
-The evaluation (Requirements §9 and §10): set the test set and pass mark first, hand-label the clips, run Gemini and this analyser on them, and write up what worked, what failed and which dropped tool was missed. That gets its own plan once Task 13 has run on real clips.
+The evaluation (Requirements §9 and §10, Research v2 §1 and §8): set the clips (20-30), the time tolerance and a pass mark per criterion first; hand-label the clips; run Gemini, architecture A (one call with all frames, added as one extra step after `frames`) and this analyser (B); score them on timeline completeness, temporal accuracy, editing usefulness and overall video understanding, plus cost and time per clip; answer "to what extent" per criterion; and write up what worked, what failed and which dropped tool was missed. That gets its own plan once Task 13 has run on real clips.

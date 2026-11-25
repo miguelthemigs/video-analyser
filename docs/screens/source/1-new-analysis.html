@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>New analysis</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..600&family=Jost:wght@300;400;500&family=Michroma&family=Martian+Mono:wdth,wght@75..112.5,300..500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A1024}
+[style*="Martian"]{font-stretch:87.5%}
+html{scrollbar-color:#2A3658 #0A1024}
+::selection{background:#5BE49B;color:#0A1024}
+a{color:#E6EAF4}a:hover{color:#FFFFFF}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #5BE49B;outline-offset:3px}
+</style>
+</helmet>
+<div style="min-height: 820px; background: #0A1024; color: #E6EAF4; font-family: 'Jost', system-ui, sans-serif; display: flex; flex-direction: column;">
+
+  <header style="border-bottom: 1px solid #1C2748;">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 0 32px; height: 60px; display: flex; align-items: center; gap: 40px; flex-wrap: wrap;">
+      <span style="font-family: 'Michroma', sans-serif; font-weight: 400; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;">Video Analyser</span>
+      <nav aria-label="Main" style="display: flex; gap: 28px;">
+        <a href="1-new-analysis.html" aria-current="page" style="display: flex; align-items: center; gap: 8px; font-family: 'Michroma', sans-serif; font-weight: 400; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none; color: #E6EAF4;"><span style="width: 6px; height: 6px; border-radius: 50%; background: #5BE49B;"></span>Analyse</a>
+        <a href="4-past-runs.html" style="display: flex; align-items: center; gap: 8px; font-family: 'Michroma', sans-serif; font-weight: 400; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none; color: #A9B3CC;"><span style="width: 6px; height: 6px; border-radius: 50%; border: 1px solid #4A5677; box-sizing: border-box;"></span>Runs</a>
+      </nav>
+      <span style="margin-left: auto; font-family: 'Michroma', sans-serif; font-weight: 400; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: #7A86A6;">Example data</span>
+    </div>
+  </header>
+
+  <main style="flex-grow: 1; width: 100%; max-width: 1200px; margin: 0 auto; padding: 72px 32px 64px; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; align-items: start;">
+
+    <div style="display: flex; flex-direction: column; gap: 20px; padding-top: 8px;">
+      <h1 style="font-family: 'Bodoni Moda', serif; margin: 0; font-size: 56px; line-height: 1.02; font-weight: 400; letter-spacing: -0.015em; text-wrap: balance;">Drop a video, watch it get read.</h1>
+      <p style="margin: 0; max-width: 36ch; font-size: 16px; line-height: 1.6; color: #A9B3CC;">Up to 60 seconds. Code measures every frame and every sound; Claude describes one shot at a time. The video stays on this Mac.</p>
+    </div>
+
+    <div style="display: flex; flex-direction: column; border: 1px solid #2A3658; background: #0F1730;">
+
+      <label for="video-file" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 56px 24px; border-bottom: 1px solid #1C2748; cursor: pointer; text-align: center;">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="#E6EAF4" stroke-width="1.5" aria-hidden="true"><circle cx="18" cy="18" r="15"></circle><circle cx="18" cy="18" r="3"></circle><circle cx="18" cy="9" r="2.5"></circle><circle cx="18" cy="27" r="2.5"></circle><circle cx="9" cy="18" r="2.5"></circle><circle cx="27" cy="18" r="2.5"></circle></svg>
+        <span style="font-size: 18px; font-weight: 500;">Drop a video here, or choose a file</span>
+        <span style="font-family: 'Michroma', sans-serif; font-weight: 400; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: #7A86A6;">MP4 · MOV · up to 60 s</span>
+        <input id="video-file" type="file" accept="video/mp4,video/quicktime" style="position: absolute; width: 1px; height: 1px; opacity: 0;">
+      </label>
+
+      <div style="display: grid; grid-template-columns: 128px minmax(0, 1fr) auto; gap: 20px; align-items: center; padding: 20px 24px; border-bottom: 1px solid #1C2748;">
+        <div style="aspect-ratio: 16 / 9; border: 1px solid #4A5677; background: #141E3C; display: flex; align-items: center; justify-content: center;">
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="#A9B3CC"></path></svg>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px; min-width: 0;">
+          <span style="font-size: 16px; font-weight: 500;">morning-routine.mp4</span>
+          <dl style="margin: 0; display: flex; gap: 24px; flex-wrap: wrap;">
+            <div style="display: flex; flex-direction: column; gap: 4px;"><dt style="font-family: 'Michroma', sans-serif; font-weight: 400; font-size: 8px; letter-spacing: 0.14em; text-transform: uppercase; color: #7A86A6;">Length</dt><dd style="margin: 0; font-family: 'Martian Mono', monospace; font-size: 14px; font-variant-numeric: tabular-nums;">00:24</dd></div>
+            <div style="display: flex; flex-direction: column; gap: 4px;"><dt style="font-family: 'Michroma', sans-serif; font-weight: 400; font-size: 8px; letter-spacing: 0.14em; text-transform: uppercase; color: #7A86A6;">Frames</dt><dd style="margin: 0; font-family: 'Martian Mono', monospace; font-size: 14px; font-variant-numeric: tabular-nums;">720 @ 30</dd></div>
+            <div style="display: flex; flex-direction: column; gap: 4px;"><dt style="font-family: 'Michroma', sans-serif; font-weight: 400; font-size: 8px; letter-spacing: 0.14em; text-transform: uppercase; color: #7A86A6;">Size</dt><dd style="margin: 0; font-family: 'Martian Mono', monospace; font-size: 14px; font-variant-numeric: tabular-nums;">1920×1080</dd></div>
+          </dl>
+        </div>
+        <button type="button" aria-label="Remove video" style="width: 44px; height: 44px; border: 1px solid #2A3658; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A9B3CC" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"></path></svg>
+        </button>
+      </div>
+
+      <fieldset style="margin: 0; border: none; border-bottom: 1px solid #1C2748; padding: 20px 24px; display: grid; grid-template-columns: 150px minmax(0, 1fr); row-gap: 14px; align-items: center;">
+        <legend style="position: absolute; width: 1px; height: 1px; overflow: hidden;">Models</legend>
+        <span style="font-family: 'Michroma', sans-serif; font-weight: 400; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: #A9B3CC;">Shot calls</span>
+        <div role="radiogroup" aria-label="Model for the shot calls" style="display: flex; width: fit-content; border: 1px solid #2A3658;">
+          <button type="button" role="radio" aria-checked="true" style="height: 40px; padding: 0 18px; border: none; background: #E6EAF4; color: #0A1024; font: 500 14px 'Jost', sans-serif; cursor: pointer;">Opus</button>
+          <button type="button" role="radio" aria-checked="false" style="height: 40px; padding: 0 18px; border: none; border-left: 1px solid #2A3658; background: transparent; color: #A9B3CC; font: 500 14px 'Jost', sans-serif; cursor: pointer;">Sonnet</button>
+        </div>
+        <span style="font-family: 'Michroma', sans-serif; font-weight: 400; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: #A9B3CC;">Summary</span>
+        <div role="radiogroup" aria-label="Model for the summary" style="display: flex; width: fit-content; border: 1px solid #2A3658;">
+          <button type="button" role="radio" aria-checked="true" style="height: 40px; padding: 0 18px; border: none; background: #E6EAF4; color: #0A1024; font: 500 14px 'Jost', sans-serif; cursor: pointer;">Opus</button>
+          <button type="button" role="radio" aria-checked="false" style="height: 40px; padding: 0 18px; border: none; border-left: 1px solid #2A3658; background: transparent; color: #A9B3CC; font: 500 14px 'Jost', sans-serif; cursor: pointer;">Sonnet</button>
+        </div>
+      </fieldset>
+
+      <div style="display: flex; align-items: center; gap: 20px; padding: 20px 24px; flex-wrap: wrap;">
+        <span style="font-family: 'Martian Mono', monospace; font-size: 13px; color: #7A86A6; font-variant-numeric: tabular-nums;">≈ 2 min · ≈ $0.50</span>
+        <a href="2-steps-running.html" style="margin-left: auto; display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 28px; background: #5BE49B; color: #0A1024; font-size: 15px; font-weight: 600; text-decoration: none;">Analyse
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0A1024" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+        </a>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

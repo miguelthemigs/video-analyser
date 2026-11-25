@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Past runs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..600&family=Jost:wght@300;400;500&family=Michroma&family=Martian+Mono:wdth,wght@75..112.5,300..500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A1024}
+[style*="Martian"]{font-stretch:87.5%}
+html{scrollbar-color:#2A3658 #0A1024}
+::selection{background:#5BE49B;color:#0A1024}
+a{color:#E6EAF4}a:hover{color:#FFFFFF}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #5BE49B;outline-offset:3px}
+</style>
+</helmet>
+<div style="min-height: 820px; background: #0A1024; color: #E6EAF4; font-family: 'Jost', system-ui, sans-serif; display: flex; flex-direction: column;">
+
+  <header style="border-bottom: 1px solid #1C2748;">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 0 32px; height: 60px; display: flex; align-items: center; gap: 40px; flex-wrap: wrap;">
+      <span style="font-family: 'Michroma', sans-serif; font-weight: 400; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;">Video Analyser</span>
+      <nav aria-label="Main" style="display: flex; gap: 28px;">
+        <a href="1-new-analysis.html" style="display: flex; align-items: center; gap: 8px; font-family: 'Michroma', sans-serif; font-weight: 400; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none; color: #A9B3CC;"><span style="width: 6px; height: 6px; border-radius: 50%; border: 1px solid #4A5677; box-sizing: border-box;"></span>Analyse</a>
+        <a href="4-past-runs.html" aria-current="page" style="display: flex; align-items: center; gap: 8px; font-family: 'Michroma', sans-serif; font-weight: 400; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none; color: #E6EAF4;"><span style="width: 6px; height: 6px; border-radius: 50%; background: #5BE49B;"></span>Runs</a>
+      </nav>
+      <span style="margin-left: auto; font-family: 'Michroma', sans-serif; font-weight: 400; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: #7A86A6;">Example data</span>
+    </div>
+  </header>
+
+  <main style="width: 100%; max-width: 1200px; margin: 0 auto; padding: 56px 32px 72px; box-sizing: border-box; display: flex; flex-direction: column; gap: 40px;">
+
+    <div style="display: flex; align-items: flex-end; gap: 48px; flex-wrap: wrap;">
+      <div style="display: flex; flex-direction: column; gap: 10px; flex-grow: 1;">
+        <h1 style="font-family: 'Bodoni Moda', serif; margin: 0; font-size: 56px; line-height: 1; font-weight: 400; letter-spacing: -0.015em;">Runs</h1>
+        <p style="margin: 0; font-size: 15px; color: #A9B3CC;">Every run is saved on this Mac. Tick two runs of the same video to compare models.</p>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <span style="font-family: 'Michroma', sans-serif; font-weight: 400; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: #7A86A6;">Spent on Claude</span>
+        <span style="font-family: 'Bodoni Moda', serif; font-weight: 400; font-size: 72px; line-height: 0.9; letter-spacing: -0.01em; font-variant-numeric: tabular-nums;">$1.91</span>
+      </div>
+    </div>
+
+    <section aria-label="All runs" style="display: flex; flex-direction: column;">
+      <div style="display: grid; grid-template-columns: 44px minmax(0, 2.2fr) minmax(0, 1.2fr) 72px 56px minmax(0, 1.3fr) 72px 64px minmax(0, 1.3fr); gap: 16px; padding: 0 0 10px; border-bottom: 1px solid #2A3658; font-family: 'Michroma', sans-serif; font-weight: 400; font-size: 8px; letter-spacing: 0.14em; text-transform: uppercase; color: #7A86A6;">
+        <span></span><span>Video</span><span>Started</span><span>Length</span><span>Shots</span><span>Models · shots / summary</span><span>Time</span><span>Cost</span><span>Status</span>
+      </div>
+      <sc-for list="{{ runs }}" as="r" hint-placeholder-count="5">
+        <div style="{{ r.rowBox }}">
+          <label style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: flex-start; cursor: pointer;">
+            <input type="checkbox" checked="{{ r.checked }}" aria-label="{{ r.pick }}" style="width: 16px; height: 16px; margin: 0; accent-color: #5BE49B;">
+          </label>
+          <a href="3-result.html" style="font-size: 15px; font-weight: 500; text-decoration: none; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ r.video }}</a>
+          <span style="font-family: 'Martian Mono', monospace; font-size: 13px; color: #A9B3CC; font-variant-numeric: tabular-nums;">{{ r.started }}</span>
+          <span style="font-family: 'Martian Mono', monospace; font-size: 13px; font-variant-numeric: tabular-nums;">{{ r.length }}</span>
+          <span style="font-family: 'Martian Mono', monospace; font-size: 13px; font-variant-numeric: tabular-nums;">{{ r.shots }}</span>
+          <span style="font-family: 'Martian Mono', monospace; font-size: 13px;">{{ r.models }}</span>
+          <span style="font-family: 'Martian Mono', monospace; font-size: 13px; font-variant-numeric: tabular-nums;">{{ r.time }}</span>
+          <span style="font-family: 'Martian Mono', monospace; font-size: 13px; font-variant-numeric: tabular-nums;">{{ r.cost }}</span>
+          <span style="display: flex; align-items: center; gap: 8px; font-size: 14px;"><span style="{{ r.led }}"></span><span style="{{ r.statusStyle }}">{{ r.status }}</span></span>
+        </div>
+      </sc-for>
+    </section>
+
+    <div style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap; padding: 18px 20px; border: 1px solid #2A3658; background: #0F1730;">
+      <span style="font-size: 14px;">2 runs of <span style="font-weight: 500;">morning-routine.mp4</span> selected</span>
+      <span style="font-family: 'Martian Mono', monospace; font-size: 13px; color: #A9B3CC;">Opus · Opus  vs  Sonnet · Opus</span>
+      <a href="#" style="margin-left: auto; display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 24px; background: #5BE49B; color: #0A1024; font-size: 15px; font-weight: 600; text-decoration: none;">Compare 2 runs
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0A1024" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+      </a>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const runs = [
+      { video: 'morning-routine.mp4', started: '22 Nov 14:09', length: '00:24', shots: '5', models: 'Sonnet · Opus', time: '01:31', cost: '$0.19', status: 'Done', checked: true },
+      { video: 'morning-routine.mp4', started: '22 Nov 14:02', length: '00:24', shots: '5', models: 'Opus · Opus', time: '01:52', cost: '$0.41', status: 'Done', checked: true },
+      { video: 'city-timelapse.mov', started: '21 Nov 18:40', length: '00:38', shots: '1', models: 'Opus · Opus', time: '01:12', cost: '$0.22', status: 'Done · one take' },
+      { video: 'interview-cut.mp4', started: '21 Nov 11:05', length: '00:52', shots: '14', models: 'Opus · Opus', time: '02:40', cost: '$0.88', status: '1 shot failed', warn: true },
+      { video: 'skate-reel.mp4', started: '20 Nov 16:22', length: '00:17', shots: '9', models: 'Sonnet · Opus', time: '01:05', cost: '$0.21', status: 'Done' }
+    ];
+    return {
+      runs: runs.map((r) => Object.assign(r, {
+        checked: !!r.checked,
+        pick: 'Select ' + r.video + ', ' + r.started,
+        rowBox: 'display: grid; grid-template-columns: 44px minmax(0, 2.2fr) minmax(0, 1.2fr) 72px 56px minmax(0, 1.3fr) 72px 64px minmax(0, 1.3fr); gap: 16px; align-items: center; padding: 6px 0; border-bottom: 1px solid #1C2748;' + (r.checked ? ' background: #0F1730;' : ''),
+        led: 'width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; background: ' + (r.warn ? '#E8B04B' : '#C9D2E6') + ';',
+        statusStyle: 'color: ' + (r.warn ? '#E8B04B' : '#E6EAF4') + ';'
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+{
+  "title": "Choose the look for the Video Analyser",
+  "question": "One direction was assigned by the roll. Keep it, take an alternate, or re-roll. All keep your dark navy + green.",
+  "options": [
+    {
+      "id": "assigned",
+      "label": "Console & Tape",
+      "kicker": "THE ROLL",
+      "lineage": "Swiss reel-to-reel recorders and studio mixing consoles",
+      "thesis": "The analyser as a recording console: every tool a channel strip, the video a reel of tape.",
+      "palette": ["#0A1024", "#111A36", "#C9D2E6", "#5BE49B", "#2A3658"],
+      "materials": ["anodised navy panel", "engraved small-cap labels", "LED status dots", "hairline tick scales"],
+      "viewport": "Running screen: the five tools as channel strips side by side, meters filling as each finishes, a large tape counter for elapsed time.",
+      "risk": "Tips into gear-porn if bevels, knobs or texture creep in; must stay flat and engraved.",
+      "raised": [
+        {"from": "challenger-lexicon", "raise": "Colour only inside bordered plates: video frames are the only imagery, each framed by a hairline."},
+        {"from": "challenger-consumer", "raise": "Green is reserved for what you can press and what is live, never decoration."},
+        {"from": "challenger-timetable", "raise": "Two type sizes in data panels; rank carried by weight, case and rule."},
+        {"from": "challenger-wayfinding", "raise": "One monumental readout per screen: the tape counter."}
+      ],
+      "comp": ".impeccable/mocks/decision/assigned.webp"
+    },
+    {
+      "id": "model-pick",
+      "label": "Waveform Monitor",
+      "kicker": "IMPECCABLE’S PICK",
+      "lineage": "broadcast test scopes and waveform monitors",
+      "thesis": "Every screen is a measurement instrument: graticule, traces and readouts.",
+      "palette": ["#060B1A", "#0E1630", "#7CF5B0", "#3A4A75", "#E6ECF8"],
+      "materials": ["navy glass", "phosphor trace", "graticule hairlines", "tabular readouts"],
+      "viewport": "Result screen: the timeline as a scope display with a graticule, traces for loudness and beats, the shot list as readouts beside it.",
+      "risk": "The most familiar answer: close to the near-black-plus-one-glowing-accent look many dark tools ship.",
+      "comp": ".impeccable/mocks/decision/model-pick.webp"
+    },
+    {
+      "id": "challenger-gate-board",
+      "label": "Departure Board",
+      "verdict": "competitive",
+      "lineage": "airport gate boards and boarding passes",
+      "thesis": "Steps and runs as a live board: rows change in place and hold their light until seen.",
+      "palette": ["#0A0F22", "#F2F4F8", "#4CD98A", "#1C2645"],
+      "materials": ["board rows", "tabular figures", "segmented pass"],
+      "viewport": "Running screen as a board: each step a row with status, time and count, changing in place.",
+      "case": "Fuses cleanly for live steps and past runs; weaker on the result screen, which is not a ranking.",
+      "risk": "Reads as transit pastiche if the row motion is overused.",
+      "comp": ".impeccable/mocks/decision/challenger-gate-board.webp",
+      "hero": "https://impeccable.style/worlds/cards/vernacular-ephemera-boarding-pass-and-gate-board-hero.webp"
+    },
+    {
+      "id": "challenger-ikeda",
+      "label": "Data Field",
+      "verdict": "competitive",
+      "lineage": "Ryoji Ikeda's datamatics",
+      "thesis": "The measurements shown raw: hairline bar fields and monospace numbers at data density.",
+      "palette": ["#050816", "#E8EEF9", "#43E08A"],
+      "materials": ["hairline bars", "monospace columns", "inversion"],
+      "viewport": "Result screen led by a full-width field of beat, loudness and cut bars, shots below in tabular mono.",
+      "case": "Strongest at 'code measures everything'; loses clarity for a first-time reader.",
+      "risk": "Dense to the point of unreadable for the assessor.",
+      "comp": ".impeccable/mocks/decision/challenger-ikeda.webp",
+      "hero": "https://impeccable.style/worlds/cards/ikeda-datamatics-hero.webp"
+    },
+    {
+      "id": "challenger-consumer",
+      "label": "Warm App Cards",
+      "verdict": "declined",
+      "lineage": "consumer app card surfaces",
+      "thesis": "Soft cards on a warm ground with one action colour.",
+      "palette": ["#F4EFE8", "#FFFFFF", "#2E7D5B"],
+      "materials": ["soft cards", "rounded corners"],
+      "viewport": "Single column of cards with a bottom bar.",
+      "case": "Fuses poorly: fights the pinned dark navy and a desk tool.",
+      "kept": "Green only where something can be pressed or is live.",
+      "risk": "Generic app look.",
+      "hero": "https://impeccable.style/worlds/cards/digital-design-canon-warm-consumer-app-surface-hero.webp"
+    },
+    {
+      "id": "challenger-timetable",
+      "label": "Timetable Rack",
+      "verdict": "declined",
+      "lineage": "1970s pocket airline timetables",
+      "thesis": "One type size; rank by weight, case and rule.",
+      "palette": ["#D9A93A", "#2B2F38", "#F1EBDD"],
+      "materials": ["tinted glass slides", "raked containers"],
+      "viewport": "A raked rack of slides.",
+      "case": "Fuses poorly: the rake fights a timeline that must read straight.",
+      "kept": "Two sizes in data panels, rank by weight, case and rule.",
+      "risk": "Novelty over clarity.",
+      "hero": "https://impeccable.style/worlds/cards/rw-timetable-slide-rack-hero.webp"
+    },
+    {
+      "id": "challenger-wayfinding",
+      "label": "Terminal Signage",
+      "verdict": "declined",
+      "lineage": "airport yellow wayfinding",
+      "thesis": "One message per band, numbers at monumental scale.",
+      "palette": ["#FFD200", "#111111", "#FFFFFF"],
+      "materials": ["sign bands", "pictograms"],
+      "viewport": "A yellow band naming the next step.",
+      "case": "Fuses poorly: the yellow ground breaks the pinned palette.",
+      "kept": "One monumental readout per screen.",
+      "risk": "Loud.",
+      "hero": "https://impeccable.style/worlds/cards/wayfinding-cartography-signage-terminal-yellow-wayfinding-hero.webp"
+    },
+    {
+      "id": "challenger-lexicon",
+      "label": "Lexicon & Plate",
+      "verdict": "declined",
+      "lineage": "nineteenth-century lexicon pages",
+      "thesis": "Black text on a fixed measure; colour only inside bordered plates.",
+      "palette": ["#F3ECDD", "#151311", "#B5402B"],
+      "materials": ["cream stock", "engraved plates"],
+      "viewport": "A text column with guide words at the head.",
+      "case": "Fuses poorly: cream paper fights the pinned dark navy.",
+      "kept": "Colour only inside bordered plates.",
+      "risk": "Bookish cliché.",
+      "hero": "https://impeccable.style/worlds/cards/rw-lexicon-shoulder-and-plate-hero.webp"
+    }
+  ],
+  "reroll": {"registers": ["safer", "bolder"]},
+  "buildPath": {"value": "code"},
+  "canon": true,
+  "canonCard": {
+    "label": "The category standard",
+    "thesis": "A dark developer tool, done impeccably: sidebar, cards and tables.",
+    "palette": ["#0B0D12", "#E6E8EE", "#3FD07F"],
+    "materials": ["hairline borders", "system sans", "sidebar"],
+    "viewport": "Sidebar plus content, the result as cards and a table.",
+    "risk": "Indistinguishable from every dev tool, by design."
+  },
+  "steer": true
+}
