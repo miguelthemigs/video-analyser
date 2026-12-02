@@ -15,25 +15,33 @@ Each paper is in `docs/source/` as a PDF and as the `.md` it was made from; read
 - `docs/analysis.md`: how the three fit together, and the open decisions.
 - `docs/screens/`: the four mockups; `docs/screens/source/` has their HTML, colours, fonts and the
   Console & Tape direction.
-- `docs/superpowers/plans/2026-11-25-video-analyser-delivery-1.md`: the plan in flight.
+- `docs/superpowers/plans/2026-11-25-video-analyser-delivery-1.md`: the plan in flight, in three
+  parts (1 Measure, 2 Describe, 3 Compare with Gemini), each ending in one comparison and a report.
+- `docs/reports/`: one report per part, 5 pages at most.
 
 ## How we work
 
 - One small task at a time, together with the owner. After each task: say what was built, show it
   running, and stop for the go-ahead. Never run the whole plan in one go.
+- Each part ends with a comparison on the hand-labelled clips and a report (what was built and how,
+  what was compared, what I learned). The expectation is committed before the comparison runs.
+  A part starts only after the report of the part before is approved.
 - This is its own project. It describes what is in a video (content, speech, sound, text, shots),
   not how it was filmed and not how well it sells.
 
 ## Rules
 
 - The frame number is the only clock. Seconds are derived from it. Claude never writes a time.
-- Split by shot. A video with no cuts is one shot, one Claude call.
-- Every check is a yes/no rule in code. One retry, then `failed`. No AI judges another AI.
-- Every step writes its file in `runs/<run id>/`; every Claude call logs model, tokens, cost, time.
-- The video never leaves the Mac. Only chosen, resized frames and text go to the Anthropic API.
-- Tests never call the Anthropic API. A real run is always the owner's press.
-- Every part is licence-checked in `docs/licences.md` before it is installed.
-- Never commit a key. `ANTHROPIC_API_KEY` lives in `.env`; `.env.example` documents it.
+- Split by shot. A video with no cuts is one shot, one Claude call. (Architecture A, one call for
+  all shots, exists only to be compared with in Part 2.)
+- Every check is a yes/no rule in code. One retry, then `failed`. No AI judges another AI, and no
+  AI scores a result: code scores against hand labels made by the owner from the video.
+- Every step writes its file in `runs/<run id>/`; every API call logs model, tokens, cost, time.
+- Tests never call a paid API. A real run is always the owner's press.
+- Every part is licence-checked in `docs/licences.md` before it is installed; outside services get
+  their data terms checked there too.
+- Never commit a key. `ANTHROPIC_API_KEY` (and in Part 3 `GEMINI_API_KEY`) live in `.env`;
+  `.env.example` documents them.
 
 ## Commands
 

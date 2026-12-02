@@ -8,3 +8,5 @@ node_modules/
 web/dist/
 *.egg-info/
 .DS_Store
+clips/
+tests/clips/out/

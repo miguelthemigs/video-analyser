@@ -50,26 +50,25 @@ The ideas that run through all three and must survive the build:
 - Parallel where nothing depends on anything: the four measurements, and the shot calls.
 - Checks are yes/no rules in code. No AI judges another AI. One retry, then `failed`.
 - Every step writes a file, and every Claude call logs model, tokens, cost and time.
-- The video stays on the Mac. Only chosen frames and text go to the Anthropic API.
 
 ## 3. Where the documents disagree, and what the plan does
 
 | # | Disagreement | Plan follows | Needs your OK? |
 |---|---|---|---|
 | 1 | Requirements FR-13: "No screen in this delivery". Design: FastAPI + React, four screens. | Design, but the command line comes first (Tasks 1-13), so FR-13 is still met before any screen is built. | No |
-| 2 | Requirements §11: "Frames sent to the API are deleted after the run". Design: frames are saved in `runs/<id>/frames/` and shown on the Result screen. | Keep frames in the run folder (it never leaves the Mac and is git-ignored); add `--delete-frames` as a later option only if you want it. | **Yes** |
+| 2 | Requirements §11: "Frames sent to the API are deleted after the run". Design: frames are saved in `runs/<id>/frames/` and shown on the Result screen. | Keep frames in the run folder (it is git-ignored); add `--delete-frames` as a later option only if you want it. | **Yes** |
 | 3 | Design lists "cuts, fades" from ffmpeg but never says if a fade is a shot border. | Shot borders are hard cuts (`scdet`) only. Fades and black ranges are kept in the timeline as events. A fade between two scenes still shows a cut where the new picture starts. | **Yes** |
 | 4 | Design has no step that checks the video before measuring. A phone video often has a variable frame rate, which breaks "frame number is the only clock". | Add a small `prepare` step before the four tools: check length ≤ 60 s, convert to a constant frame rate, pull out one audio file. It is code, not AI. | **Yes** (it is a node the Design does not show) |
 | 5 | Design says what happens when a shot answer fails, but not when the summary fails. | Same rule: one retry, then the summary is marked `failed` and `timeline.json` is still written. | **Yes** |
 | 6 | The Past runs screen has a "Compare 2 runs" button, but no compare screen was designed. | Build the compare view last, as two shot tables side by side. | No |
 | 7 | Research v2, "editing usefulness": every item has a start, an end and an id. The Design gives ids only to shots. | Give every transcript word, sound, silence and black range an id too (`w3`, `s1`, `q2`, `b1`), made by code. | No (it follows from v2) |
-| 8 | Research v2 compares Gemini, **A** and **B**. The Requirements only build B. | This plan builds B. A (one call with all frames) is one extra step in the evaluation plan, reusing everything up to `frames`. | **Yes** |
+| 8 | Research v2 compares Gemini, **A** and **B**. The Requirements only build B. | Both are built: B is the design, A (one call with all frames) is one extra node after `frames` (plan Task 17), compared with B in Part 2. Gemini is compared in Part 3. | **Yes** |
 
 ## 4. Open decisions carried over from the Requirements
 
 - **Test set, tolerances and pass mark** (Requirements §10, Research v2 §1): how many clips (the
   research says 20-30), the time tolerance for "temporal accuracy", and a pass mark per criterion.
-  Set before testing, not after. This plan builds the analyser; the Gemini comparison is the next plan.
+  Set before testing, not after. Decided in plan Task 28, before any Gemini run.
 - **Fallbacks only if the test asks for them**: TransNetV2 (missed dissolves), Silero VAD (invented
   words), Apple Vision OCR (short text), a re-look loop, splitting a long take by time.
 
@@ -85,7 +84,13 @@ The ideas that run through all three and must survive the build:
 
 ## 6. How the build will go
 
-The plan is `docs/superpowers/plans/2026-11-25-video-analyser-delivery-1.md`. It has 17 small tasks.
-Each one ends with something you can run and look at, and stops for your go-ahead before the next.
-Tasks 1-13 give the command line (video in, `timeline.json` out). Tasks 14-17 add the server and the
-four screens.
+The plan is `docs/superpowers/plans/2026-11-25-video-analyser-delivery-1.md`. It has 29 small tasks
+in three parts. Each task ends with something you can run and look at, and stops for your go-ahead
+before the next. Each part ends with one comparison on the hand-labelled clips and a report of 5
+pages at most in `docs/reports/`:
+
+- Part 1, Measure (Tasks 1-13): the local tools and `merge`; every frame vs 1 frame per second.
+- Part 2, Describe (Tasks 14-21): Claude and `timeline.json`; architecture A vs B, and
+  first-middle-last vs one frame per second.
+- Part 3, Compare with Gemini (Tasks 22-29): the server and four screens; our analyser vs Gemini on
+  the four criteria of Research v2.
