@@ -39,5 +39,17 @@
  "truth_hash": "7882743fcf6e807d",
  "note": "hash of the truth files the comparisons are scored against; built by analyser/lab/build.py",
  "truth_hash_part2": "75d7a315a13aeb7e",
- "part2_change": "name probes accept common spellings (Sofia/Sophia, ...), set before any Part 2 run"
+ "part2_change": "name probes accept common spellings (Sofia/Sophia, ...), set before any Part 2 run",
+ "hard_clips": [
+  "action-10",
+  "action-11",
+  "action-12",
+  "animation-10",
+  "animation-11",
+  "animation-12",
+  "podcast-10",
+  "podcast-11",
+  "podcast-12"
+ ],
+ "truth_hash_hard": "4bfd5271399eeb65"
 }

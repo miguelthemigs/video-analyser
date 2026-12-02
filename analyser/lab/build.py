@@ -245,10 +245,25 @@ def bbb_stretches(margin: float = 0.4, min_len: float = 1.2) -> list[tuple[float
     return [(a + margin, b - margin) for a, b in zip(edges, edges[1:]) if b - a - 2 * margin >= min_len]
 
 
-def montage(kind: str, seed: int, total_s: float, out_dir: Path, describe: bool = True) -> Truth:
+# What each action take shows, from its Wikimedia title (provenance, not watched by a person).
+# A content check passes when the shot's description uses one of these words.
+TAKE_CONTENT = {
+    "take_1.mp4": ["bike", "bicycle", "biking", "biker", "cyclist", "mtb", "handlebar", "handlebars"],
+    "take_2.mp4": ["surf", "surfer", "surfers", "surfing", "wave", "waves"],
+    "take_3.mp4": ["skate", "skateboard", "skateboarder", "skateboarding", "skater", "ramp", "ramps"],
+    "take_4.mp4": ["skate", "skateboard", "skateboarder", "skateboarding", "skater", "ramp", "ramps"],
+    "take_5.mp4": ["kite", "kites", "kitesurf", "kitesurfer", "kitesurfing", "kiteboard", "kiteboarder",
+                   "windsurf", "windsurfer", "windsurfers", "windsurfing"],
+}
+
+
+def montage(kind: str, seed: int, total_s: float, out_dir: Path, describe: bool = True,
+            hard: bool = False) -> Truth:
     """Action or animation montage: shots cut by code from single takes, one title card with
-    coloured squares and a text, one lower-third text, a voiceover sentence placed word by word."""
-    rng = random.Random(f"{kind}-{seed}")
+    coloured squares and a text, one lower-third text, a voiceover sentence placed word by word.
+    hard=True (Part 2 re-run): two title cards (2-5 squares), two lower-thirds, and for action a
+    content check on every footage shot."""
+    rng = random.Random(f"{kind}-{seed}" + ("-hard" if hard else ""))
     clip = f"{kind}-{seed:02d}"
     w, h = 1280, 720
     total = int(total_s * FPS)
@@ -259,20 +274,29 @@ def montage(kind: str, seed: int, total_s: float, out_dir: Path, describe: bool 
         lens = shot_lengths(rng, total, 12, 70, short=max(2, total // 150))
         pool = [(SRC / "animation" / "bbb.mp4", a, b) for a, b in bbb_stretches()]
     card_at = rng.randrange(1, len(lens) - 1)
-    lens[card_at] = max(lens[card_at], 30)
+    card_ats = [card_at]
+    if hard:
+        far = [i for i in range(1, len(lens) - 1) if abs(i - card_at) > 2]
+        card_ats.append(rng.choice(far))
+    for c in card_ats:
+        lens[c] = max(lens[c], 30)
     total = sum(lens)
-    colour = rng.choice(list(COLOURS)[:4])
-    count = rng.choice([2, 3, 4])
-    card_text = rng.choice(CARD_TEXT)
+    cards = {}
+    for c in card_ats:
+        cards[c] = (rng.choice(list(COLOURS)[:6] if hard else list(COLOURS)[:4]),
+                    rng.choice([2, 3, 4, 5] if hard else [2, 3, 4]),
+                    rng.choice([x for x in CARD_TEXT if x not in [v[2] for v in cards.values()]]))
+    colour, count, card_text = cards[card_at]
     lower = rng.choice(LOWER_TEXT)
     shots, cuts, texts, parts, segs = [], [], [], [], []
     with tempfile.TemporaryDirectory() as d:
         frame, last_src = 0, None
         for i, n in enumerate(lens):
             part = Path(d) / f"p{i:03d}.mp4"
-            if i == card_at:
-                title_card(n, w, h, colour, count, card_text, "#101820", part)
-                texts.append(TruthText(text=card_text, start_frame=frame, end_frame=frame + n))
+            if i in cards:
+                col, cnt, ctext = cards[i]
+                title_card(n, w, h, col, cnt, ctext, "#101820", part)
+                texts.append(TruthText(text=ctext, start_frame=frame, end_frame=frame + n))
                 segs.append(None)
             else:
                 choices = [s for s in pool if s[0] != last_src and s[2] - s[1] > n / FPS] or pool
@@ -287,10 +311,13 @@ def montage(kind: str, seed: int, total_s: float, out_dir: Path, describe: bool 
             shots.append((frame, frame + n))
             frame += n
         # lower-third text on one footage shot that is at least 1 s long
-        cand = [i for i, (a, b) in enumerate(shots) if i != card_at and b - a >= FPS]
-        li = rng.choice(cand) if cand else (0 if card_at else 1)
-        texts.append(TruthText(text=lower, start_frame=shots[li][0], end_frame=shots[li][1]))
-        burn_text(parts[li], lower, h)
+        cand = [i for i, (a, b) in enumerate(shots) if i not in cards and b - a >= FPS]
+        lis = rng.sample(cand, 2) if hard and len(cand) >= 2 else \
+            [rng.choice(cand) if cand else (0 if card_at else 1)]
+        lowers = [lower] + [rng.choice([x for x in LOWER_TEXT if x != lower])]
+        for li, ltext in zip(lis, lowers):
+            texts.append(TruthText(text=ltext, start_frame=shots[li][0], end_frame=shots[li][1]))
+            burn_text(parts[li], ltext, h)
         video = Path(d) / "v.mp4"
         concat(parts, video)
 
@@ -339,12 +366,20 @@ def montage(kind: str, seed: int, total_s: float, out_dir: Path, describe: bool 
     for i, (a, b) in enumerate(shots):
         tshots.append(TruthShot(start_frame=a, end_frame=b, framing=None,
                                 speaker=speaker_for(a, b, spans, "voiceover"),
-                                source="title card" if i == card_at else kind))
-    ca, cb = shots[card_at]
-    probes = [Probe(kind="colour", where="shot", groups=[[colour]], start_frame=ca, end_frame=cb),
-              Probe(kind="count", where="shot", groups=[[NUMBERS[count], str(count)]],
-                    start_frame=ca, end_frame=cb),
-              Probe(kind="name", where="transcript+summary", groups=[NAME_VARIANTS[name.lower()]])]
+                                source="title card" if i in cards else
+                                (segs[i][0].name if segs[i] else kind)))
+    probes = []
+    for c, (col, cnt, _) in cards.items():
+        ca, cb = shots[c]
+        probes += [Probe(kind="colour", where="shot", groups=[[col]], start_frame=ca, end_frame=cb),
+                   Probe(kind="count", where="shot", groups=[[NUMBERS[cnt], str(cnt)]],
+                         start_frame=ca, end_frame=cb)]
+    probes.append(Probe(kind="name", where="transcript+summary", groups=[NAME_VARIANTS[name.lower()]]))
+    if hard and kind == "action":
+        for (a, b), seg in zip(shots, segs):
+            if seg is not None:
+                probes.append(Probe(kind="content", where="shot", groups=[TAKE_CONTENT[seg[0].name]],
+                                    start_frame=a, end_frame=b))
     t = Truth(clip=clip, kind=kind, source="construction", frames=total, fps_num=FPS, fps_den=1,
               cuts=cuts, words=words, no_speech=no_speech(spans, total), ranges=ranges,
               beats=beats, texts=texts, shots=tshots, probes=probes,
@@ -357,10 +392,14 @@ def montage(kind: str, seed: int, total_s: float, out_dir: Path, describe: bool 
 # ---------- podcast (AMI) ----------
 
 
-def podcast(seed: int, start_s: float, dur_s: float, out_dir: Path) -> Truth:
+ROLES = {"PM": "PROJECT MANAGER", "ID": "INDUSTRIAL DESIGNER", "UI": "INTERFACE DESIGNER",
+         "ME": "MARKETING EXPERT"}
+
+
+def podcast(seed: int, start_s: float, dur_s: float, out_dir: Path, hard: bool = False) -> Truth:
     """Cut between the AMI close-up cameras (mostly the person speaking) and the room view, at
     known frames. Words and who speaks come from AMI's manual annotation (dataset:AMI)."""
-    rng = random.Random(f"podcast-{seed}")
+    rng = random.Random(f"podcast-{seed}" + ("-hard" if hard else ""))
     clip = f"podcast-{seed:02d}"
     pdir = SRC / "podcast"
     meta = json.loads((pdir / "cameras.json").read_text())
@@ -400,6 +439,13 @@ def podcast(seed: int, start_s: float, dur_s: float, out_dir: Path) -> Truth:
             parts.append(part)
         lower = TruthText(text="WEEKLY DESIGN MEETING", start_frame=shots[0][0], end_frame=shots[0][1])
         burn_text(parts[0], lower.text, h)
+        role_texts = []
+        if hard:  # the speaker's role (AMI metadata) under every close-up after the first shot
+            for i, ((a, b), cam) in enumerate(zip(shots, cams)):
+                if i and cam in meta["closeups"]:
+                    role = ROLES[meta["closeups"][cam]["role"].split()[0]]
+                    burn_text(parts[i], role, h)
+                    role_texts.append(TruthText(text=role, start_frame=a, end_frame=b))
         video = Path(d) / "v.mp4"
         concat(parts, video)
         audio = source_audio(pdir / "audio.wav", start_s, total / FPS)
@@ -424,14 +470,16 @@ def podcast(seed: int, start_s: float, dur_s: float, out_dir: Path) -> Truth:
                                     speaker=spk, source=cam))
         else:
             anyone = sum(max(0, min(b, e) - max(a, s)) for s, e in all_spans)
+            # hard: who speaks is not scored on wide shots, where people are a few pixels tall
+            spk = None if hard and anyone else ("on-screen person" if anyone else "nobody")
             tshots.append(TruthShot(start_frame=a, end_frame=b, framing=["wide"],
-                                    speaker="on-screen person" if anyone else "nobody", source=cam))
+                                    speaker=spk, source=cam))
             if not probes:
                 probes.append(Probe(kind="people", where="shot", groups=[["four", "4"]],
                                     start_frame=a, end_frame=b))
     t = Truth(clip=clip, kind="podcast", source="dataset:AMI ES2002a (CC BY 4.0) + construction",
               frames=total, fps_num=FPS, fps_den=1, cuts=cuts, words=words,
-              no_speech=no_speech(all_spans, total), texts=[lower], shots=tshots, probes=probes,
+              no_speech=no_speech(all_spans, total), texts=[lower, *role_texts], shots=tshots, probes=probes,
               notes=f"AMI ES2002a window {start_s:.1f}-{start_s + dur_s:.1f} s; cameras {cams}")
     write_truth(t, out_dir)
     return t
@@ -579,6 +627,17 @@ def gates(out_dir: Path) -> list[Truth]:
     for t in out:
         write_truth(t, out_dir)
     return out
+
+
+def build_hard(out_dir: Path, seeds=(10, 11, 12), seconds: float = 15.0) -> list[Truth]:
+    """The harder Part 2 re-run set: more checks per clip (see montage/podcast hard=True)."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    truths = []
+    for s in seeds:
+        truths.append(montage("action", s, seconds, out_dir, hard=True))
+        truths.append(montage("animation", s, seconds, out_dir, hard=True))
+        truths.append(podcast(s, (s * 13.0) % (60 - seconds), seconds, out_dir, hard=True))
+    return truths
 
 
 def build_all(out_dir: Path, per_type: int = 8, seconds: float = 20.0) -> list[Truth]:

@@ -72,3 +72,34 @@ calls) and under $0.10 per podcast clip.
 
 **What would surprise me.** A beating B on the action clips; Sonnet clearly worse than Opus; any
 shot failing twice for a reason other than "no frame".
+
+## Part 2 re-run on harder clips (committed before any of its runs)
+
+**Why.** The first Part 2 run was near its ceiling (B scored 0.95-1.0 everywhere), so A vs B and
+Sonnet vs Opus ended "no clear difference" and went to the cheaper option. The owner asked for a
+re-run on harder clips and for me to make the decision.
+
+**The harder clips** (`clips/testset-hard/`, 9 clips of 15 s: action, animation, podcast, seeds
+10-12): two title cards per montage (2-5 squares, six colours), two lower-third texts, and on every
+action footage shot a **content check from the source** (the bike take must be described with
+"bike/biker/…", the surf take with "surf/wave/…", the skate takes with "skate/ramp/…", the kite
+take with "kite/windsurf/…"). Podcast: the speaker's role (from AMI's metadata) under every
+close-up after the first; who speaks is **not scored on wide room shots** (people a few pixels
+tall; the first run showed this label is debatable). Truth hash: `truth_hash_hard` in
+`labels/testset-manifest.json`.
+
+**Runs.** B (Opus, per shot), A (Opus, one call), B-Sonnet (Sonnet shots, Opus summary), first-
+middle-last frames, effort medium. Budget: what is left of the $15 (about $4.90).
+
+**Decision rule, fixed now.** The same rule (δ = 0.05, sign test, cost, guard rails), applied to
+**all 18 clips** (the 9 first-run clips and the 9 hard clips, each paired clip by clip). The hard
+set alone is reported too.
+
+| Comparison | Expected on the hard clips | Expected verdict on 18 clips |
+|---|---|---|
+| A vs B | B better on action (16 content checks per clip in one call is where A should slip), tie on podcast and animation | B wins 3-6 clips, A 0-1: **possibly still not "clear"**; if not clear, A on price |
+| Sonnet vs Opus | Opus better on counts (5 squares) and content | Opus wins 5-8 clips: **likely "clearly better"**; at less than 2× the price, Opus stays |
+
+**How I will decide as the owner.** I follow the rule. If the rule picks the cheaper option only
+because too few clips differ, but every clip that differs favours the other option, I will say so
+and still take the rule's answer unless that option breaks a guard rail.
