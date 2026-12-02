@@ -72,7 +72,7 @@ then why each choice was made. "Measured" marks a choice settled by a graded com
 <rect x="520" y="44" width="215" height="110" rx="8" fill="#2f855a"/>
 <text x="627" y="66" fill="#fff" text-anchor="middle" font-weight="bold">Local tools</text>
 <text x="627" y="84" fill="#e6ffe6" text-anchor="middle" font-size="11">ffmpeg 9.1 (cuts, silence, loudness)</text>
-<text x="627" y="99" fill="#e6ffe6" text-anchor="middle" font-size="11">Parakeet TDT 0.6B (MLX, GPU)</text>
+<text x="627" y="99" fill="#e6ffe6" text-anchor="middle" font-size="11">TransNetV2 · Parakeet (MLX, GPU)</text>
 <text x="627" y="114" fill="#e6ffe6" text-anchor="middle" font-size="11">PANNs Cnn14 (PyTorch, CPU)</text>
 <text x="627" y="129" fill="#e6ffe6" text-anchor="middle" font-size="11">librosa · SigLIP 2 (PyTorch)</text>
 <rect x="220" y="200" width="250" height="70" rx="8" fill="#334155"/>
@@ -119,10 +119,11 @@ then why each choice was made. "Measured" marks a choice settled by a graded com
 <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#445"/></marker></defs>
 <g text-anchor="middle">
 <rect x="315" y="10" width="130" height="36" rx="6" fill="#334155"/><text x="380" y="33" fill="#fff" font-weight="bold">prepare</text>
-<rect x="40" y="80" width="150" height="46" rx="6" fill="#2f855a"/><text x="115" y="100" fill="#fff" font-weight="bold">ffmpeg</text><text x="115" y="116" fill="#e6ffe6" font-size="10">cuts · black · silence · LUFS</text>
-<rect x="215" y="80" width="150" height="46" rx="6" fill="#2f855a"/><text x="290" y="100" fill="#fff" font-weight="bold">speech</text><text x="290" y="116" fill="#e6ffe6" font-size="10">Parakeet: words + frames</text>
-<rect x="390" y="80" width="150" height="46" rx="6" fill="#2f855a"/><text x="465" y="100" fill="#fff" font-weight="bold">sounds</text><text x="465" y="116" fill="#e6ffe6" font-size="10">PANNs: music, effects</text>
-<rect x="565" y="80" width="150" height="46" rx="6" fill="#2f855a"/><text x="640" y="100" fill="#fff" font-weight="bold">beats</text><text x="640" y="116" fill="#e6ffe6" font-size="10">librosa: beats, tempo</text>
+<rect x="10" y="80" width="138" height="46" rx="6" fill="#2f855a"/><text x="79" y="100" fill="#fff" font-weight="bold">cuts</text><text x="79" y="116" fill="#e6ffe6" font-size="10">TransNetV2: shot borders</text>
+<rect x="160" y="80" width="138" height="46" rx="6" fill="#2f855a"/><text x="229" y="100" fill="#fff" font-weight="bold">ffmpeg</text><text x="229" y="116" fill="#e6ffe6" font-size="10">black · silence · LUFS</text>
+<rect x="310" y="80" width="138" height="46" rx="6" fill="#2f855a"/><text x="379" y="100" fill="#fff" font-weight="bold">speech</text><text x="379" y="116" fill="#e6ffe6" font-size="10">Parakeet: words + frames</text>
+<rect x="460" y="80" width="138" height="46" rx="6" fill="#2f855a"/><text x="529" y="100" fill="#fff" font-weight="bold">sounds</text><text x="529" y="116" fill="#e6ffe6" font-size="10">PANNs: music, effects</text>
+<rect x="610" y="80" width="138" height="46" rx="6" fill="#2f855a"/><text x="679" y="100" fill="#fff" font-weight="bold">beats</text><text x="679" y="116" fill="#e6ffe6" font-size="10">librosa: beats, tempo</text>
 <rect x="290" y="160" width="180" height="46" rx="6" fill="#334155"/><text x="380" y="180" fill="#fff" font-weight="bold">merge</text><text x="380" y="196" fill="#e2e8f0" font-size="10">shots = spine; words, sounds placed</text>
 <rect x="290" y="232" width="180" height="46" rx="6" fill="#334155"/><text x="380" y="252" fill="#fff" font-weight="bold">frames</text><text x="380" y="268" fill="#e2e8f0" font-size="10">rule + SigLIP 2 de-duplication</text>
 <rect x="60" y="306" width="125" height="40" rx="6" fill="#fff" stroke="#1f6fb2" stroke-dasharray="4 3"/><text x="122" y="331" fill="#1f6fb2" font-size="11">describe_shot 1</text>
@@ -133,14 +134,14 @@ then why each choice was made. "Measured" marks a choice settled by a graded com
 <rect x="660" y="330" width="90" height="40" rx="6" fill="#334155"/><text x="705" y="348" fill="#fff" font-weight="bold">end</text><text x="705" y="362" fill="#e2e8f0" font-size="9">timeline.json</text>
 </g>
 <g stroke="#445" stroke-width="1.3" fill="none" marker-end="url(#a3)">
-<line x1="360" y1="46" x2="125" y2="78"/><line x1="370" y1="46" x2="292" y2="78"/><line x1="390" y1="46" x2="463" y2="78"/><line x1="400" y1="46" x2="635" y2="78"/>
-<line x1="115" y1="126" x2="320" y2="158"/><line x1="290" y1="126" x2="360" y2="158"/><line x1="465" y1="126" x2="400" y2="158"/><line x1="640" y1="126" x2="440" y2="158"/>
+<line x1="350" y1="46" x2="85" y2="78"/><line x1="365" y1="46" x2="232" y2="78"/><line x1="380" y1="46" x2="379" y2="78"/><line x1="395" y1="46" x2="525" y2="78"/><line x1="410" y1="46" x2="672" y2="78"/>
+<line x1="79" y1="126" x2="305" y2="158"/><line x1="229" y1="126" x2="345" y2="158"/><line x1="379" y1="126" x2="380" y2="158"/><line x1="529" y1="126" x2="415" y2="158"/><line x1="679" y1="126" x2="455" y2="158"/>
 <line x1="380" y1="206" x2="380" y2="230"/>
 <line x1="330" y1="278" x2="125" y2="304" stroke-dasharray="4 3"/><line x1="360" y1="278" x2="258" y2="304" stroke-dasharray="4 3"/><line x1="390" y1="278" x2="392" y2="304" stroke-dasharray="4 3"/><line x1="440" y1="278" x2="575" y2="304"/>
 <line x1="455" y1="320" x2="658" y2="262" stroke-dasharray="4 3"/><line x1="645" y1="315" x2="670" y2="280"/>
 <line x1="705" y1="278" x2="705" y2="328"/>
 </g>
-<text x="560" y="62" fill="#2f855a" font-size="10">four at the same time; merge waits for all</text>
+<text x="470" y="62" fill="#2f855a" font-size="10">five at the same time; merge waits for all</text>
 <text x="60" y="372" fill="#1f6fb2" font-size="10">dashed: B, one Claude call per shot in parallel (LangGraph Send), the quality mode with Opus</text>
 </svg>
 </div>
@@ -148,11 +149,12 @@ then why each choice was made. "Measured" marks a choice settled by a graded com
 | Component | Kind | Takes → gives | Saved as |
 |---|---|---|---|
 | prepare | code | video → constant-frame-rate copy, mono 32 kHz audio, refuses > 60 s | `prepare.json` |
-| ffmpeg | code | cuts (scdet 10), black ranges, silences (−50 dB, 0.3 s), loudness every 100 ms | `ffmpeg.json` |
+| cuts | TransNetV2 | video → shot borders, hard cuts and gradual transitions (threshold 0.5) | `cuts.json` |
+| ffmpeg | code | black ranges, silences (−50 dB, 0.3 s), loudness every 100 ms; its own scdet cuts are logged for comparison | `ffmpeg.json` |
 | speech | Parakeet | audio → words with start and end frames | `speech.json` |
-| sounds | PANNs | audio → music and effect tags (speech labels left to Parakeet) | `sounds.json` |
+| sounds | PANNs | audio → music and effect tags (speech labels left to Parakeet); threshold 0.10, tuned on practice clips | `sounds.json` |
 | beats | librosa | audio → beat frames, tempo | `beats.json` |
-| merge | code | the four → shots as the spine, each word, sound and beat placed in its shot; words in silence dropped | `merged.json` |
+| merge | code | the five → shots as the spine, each word, sound and beat placed in its shot; a word ≥ 80% inside silence is dropped | `merged.json` |
 | frames | code + SigLIP 2 | per shot: the frames Claude sees, resized to fit 1280×720, near-duplicates (cosine ≥ 0.95) removed | `frames/`, `frames.json` |
 | describe_all (default) | Claude Sonnet | every shot's frames, each labelled "Shot N", + what is said and heard per shot → one `ShotDescription` per shot; checked in code, one retry for the shots that failed, then `failed` | `shots/all.json`, `shots/shot-N.json` |
 | describe_shot (quality mode) | Claude Opus | one call per shot, in parallel: the same form, the same checks | `shots/shot-N.json` |
@@ -164,7 +166,8 @@ then why each choice was made. "Measured" marks a choice settled by a graded com
 | Decision | Chosen | Why | What the tests said |
 |---|---|---|---|
 | The clock | The frame number; `prepare` makes a constant-frame-rate copy; seconds only derived | Claude and tools never disagree about time | 29.97 fps clip: every found cut on the exact frame (bias 0). **Measured** |
-| Who measures | Code and small local models on every frame; Claude only describes | exactness where it matters, judgement where it is needed | Cuts on every frame beat 1 fps on 26 of 26 clips (F1 0.94 vs 0.08), for $0 and 0.2 s. **Measured** |
+| Who measures | Code and small local models on every frame; Claude only describes | exactness where it matters, judgement where it is needed | Cuts on every frame beat 1 fps on 26 of 26 clips (F1 0.94 vs 0.08), for $0. **Measured** |
+| Cut detector | **TransNetV2** (learned), not ffmpeg scdet | sees gradual transitions; ignores flashes and fast pans | clearly better on 26 clips (6 wins, 0 losses): action 168/173 on the right frame with 0 false cuts, vs 157 with 10 false; found the dissolve; 3.2 s vs 0.2 s per clip, free. **Measured** |
 | How Claude answers | Fixed Pydantic forms with closed lists; checked in code; one retry, then `failed` | a rule catches a wrong answer, not another model | 0 failed shots in 91 real runs (other than shots with no frame under 1 fps) |
 | Splitting | By shot: every shot gets its own form; **one call for all shots (A)** by default, one call per shot (B) as the quality mode | cuts are natural borders; one call repeats the instructions once instead of per shot | on 18 clips, no clear quality difference (B won 3, A 0, 15 ties); A 31% cheaper, a little slower (20 s vs 14 s per clip). **Measured** |
 | Frames per shot | First, middle, last (one every 3 s over 10 s), resized to fit 1280×720, near-duplicates removed with SigLIP 2 | enough to read a shot, cheap | 1 fps left 14% of shots with no frame (out); every frame cost 1.6× for the same quality. **Measured** |
@@ -181,9 +184,11 @@ action (with B + Opus these were $0.20, $0.71 and $1.29). Time is 10-25 s per 20
 the 180 s per minute limit. The price of the cheap default: on 17 clips it made 13 more mistakes
 than B + Opus, 9 of them on tiny people in wide room shots.
 
-**Weak points found by the tests.** scdet sees hard cuts only (fades, dissolves, 1-frame shots
-missed; a white flash becomes two cuts). Parakeet starts the first word of a sentence about 0.25 s
-early (and lets the last one run on); that error flows into Claude's speaker field (5 of 7 speaker
-errors of B + Opus). PANNs at its default threshold misses short
-effects. These are the next things to compare (TransNetV2, Silero VAD, tuned thresholds).
+**Weak points found by the tests, and what was done.** The first cut detector (scdet) saw hard
+cuts only; TransNetV2 replaced it (a fade's cut still comes 8 frames late, and a 1-frame shot can be
+missed). Parakeet starts a sentence's first word about 0.25 s early and stretches its last word;
+merge now drops a word only when at least 80% of it is silent, so these edge words are kept. That
+timing still flows into Claude's speaker field (5 of 7 speaker errors of B + Opus on the first
+clips). PANNs finds short effects only after its threshold was lowered to 0.10 on practice clips,
+and still only 8 of 18 test effects. Next to compare: Silero VAD for speech edges.
 

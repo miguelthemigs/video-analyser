@@ -4,13 +4,15 @@
 with their times, sounds, and a description of each shot. We built it, then settled every design
 choice by a measured comparison, graded by code against test clips whose answers were known in
 advance (see *How We Grade*). This document gives each comparison, its result, and the decision
-taken. Parts 1 and 2 are done; Part 3 (comparing with Gemini) is next.
+taken. Parts 1 and 2 are done, with three follow-ups (a new cut detector, scorer fixes, and an
+embedding proof of concept); Part 3 (comparing with Gemini) is next.
 
 ## The decisions
 
 | Choice | Decision | Why, in one line |
 |---|---|---|
-| How cuts are found | **Every frame, on the Mac** (ffmpeg) | won 26 of 26 clips against 1 frame per second, and costs nothing |
+| How cuts are found | **Every frame, on the Mac** | won 26 of 26 clips against 1 frame per second, and costs nothing |
+| Which cut detector | **TransNetV2** (replaces ffmpeg scdet) | clearly better on 26 clips: no false cuts, finds dissolves; free, 3 s per clip |
 | Which frames Claude sees | **First, middle and last of each shot** (near-duplicates removed) | 1 per second left 14% of shots unseen; every frame cost 1.6× for the same quality |
 | How Claude is called | **A: one call for the whole video** | no clear quality difference on 18 clips, 31% cheaper |
 | Which model describes shots | **Sonnet** | no clear quality difference on 18 clips, 44% cheaper |
@@ -53,6 +55,33 @@ trade-off here: it runs on the Mac in 0.2 s per clip.
 clock exact on a 29.97 fps clip; silences of 0.3-2 s; speech on the real meeting (word error rate
 0.24, 96% of words on time). Failed: fades, dissolves and 1-frame shots (the cut detector sees hard
 cuts only); a white flash counted as two cuts; short sound effects (found 3 of 18); one click track.
+
+**Follow-up 1: a better cut detector.** The research's fallback, **TransNetV2** (a small learned
+model, MIT licence, default threshold, untuned), against scdet on the same 26 clips:
+
+| | TransNetV2 | scdet |
+|---|---|---|
+| Action: cuts on the right frame | **168 of 173, 0 false** | 157 of 173, 10 false |
+| Podcast; animation | 41 of 41; 96 of 104 | the same |
+| Dissolve; fade; white flash | **found**; found (8 frames late); **no false cut** | missed; missed; 2 false cuts |
+| Time per 20 s clip | 3.2 s | 0.2 s |
+
+**Verdict: TransNetV2, clearly** (6 clip wins, 0 losses, 20 ties; both free and fast). I expected
+it to be slightly worse on hard cuts; it was better. It is now the pipeline's cut step.
+
+**Follow-up 2: fixing what the checks got wrong.** Three fixes, each committed before re-scoring:
+the word check now treats "7" as "seven" and "Harbor" as "harbour"; a word counts as "invented"
+only if it matches no real word; the sound threshold was tuned on 6 practice clips (0.10, was 0.30).
+Re-scoring then showed a real bug: merge dropped a word whose middle fell in a silence, and the
+speech model stretches a sentence's last word into the silence after it. Now a word is dropped only
+when at least 80% of it is silent.
+
+| Check | First score | After the fixes |
+|---|---|---|
+| Computer voice, word error rate (≤ 0.05) | 0.079 | **0.040** ✅ |
+| Invented words (≤ 1 per minute) | 17 words | **0** ✅ |
+| Real meeting, word error rate | 0.244 | **0.212** |
+| Sound effects found (≥ 70%) | 3 of 18 | 8 of 18 (44%) ❌ |
 
 ## Part 2: Describe (Claude)
 
@@ -110,14 +139,15 @@ pixels tall at 352×288). The other 4 are on action clips: 3 speaker labels and 
 | The cut detector missed a red→green cut (same brightness) | a real limit, noted |
 | The speech model writes "7" for "seven" and starts first words early; the "invented words" check counted those | reported as scored; scorer fixes listed for Part 3 |
 | Sending every frame to the frame extractor ran ffmpeg out of memory | frames are now selected as ranges |
+| Merge threw away real first and last words (the speech model's timing at sentence edges) | a word is dropped only when ≥ 80% of it is silent |
 | My first Part 2 decision script left out the guard rails | added before deciding; it changed one verdict (1 per second is out) |
 
 ## Next: Part 3
 
-1. Scorer fixes: numbers and spellings in the word check; "invented" counts only unmatched words;
-   sound thresholds tuned on practice clips.
-2. **Gemini Pro** on the same clips, graded on the four criteria (completeness, temporal accuracy,
-   editing usefulness, understanding) and the point system; our side runs the new default.
-3. The **Mistral** embedding proof of concept (runs locally, $0).
-4. **TransNetV2** against the current cut detector on fades, dissolves and 1-frame shots.
-5. The server and the four screens.
+1. **Gemini Pro** on the same clips, graded on the four criteria (completeness, temporal accuracy,
+   editing usefulness, understanding) and the point system; our side runs the new default. Needs a
+   new Claude budget for our side and the owner's go.
+2. Harder description checks (small objects, counts, small text, actions) before trusting the cheap
+   setting on difficult footage.
+3. Silero VAD for speech edges; sound effects are still under their gate.
+4. The server and the four screens.

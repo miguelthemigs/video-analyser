@@ -64,8 +64,8 @@ only show big, steady differences.
 |---|---|---|
 | Cuts | F1 at 2 frames (the deciding number) | a found cut is within 2 frames of a real one |
 | Short shots | shots under 1 s that were seen at all | at least one looked-at frame falls inside |
-| Speech | word error rate (WER); share of word starts on time | words match; start within 3-5 frames |
-| Invented words | words found where nothing is said | at most 1 per minute |
+| Speech | word error rate (WER); share of word starts on time | words match ("7" = "seven", UK = US spelling); start within 3-5 frames |
+| Invented words | words found where nothing is said that match no real word | at most 1 per minute |
 | Silences, effects, beats | found, and start/end on time | within 5-10 frames |
 
 **Part 2: Describe (Claude).** The deciding number is **D per clip**: the mean of the parts the clip

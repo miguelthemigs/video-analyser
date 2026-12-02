@@ -13,6 +13,8 @@ metadata and the model cards; "to verify" marks what was not read at the source.
 | panns-inference | 0.1.1 | MIT | – | https://github.com/qiuqiangkong/panns_inference |
 | PANNs `Cnn14_DecisionLevelMax` checkpoint | mAP 0.385 | – | CC BY 4.0 (Zenodo record 3987831, to verify) | https://zenodo.org/record/3987831 |
 | transnetv2-pytorch (TransNetV2, weights in the package) | 1.0.5 | MIT | MIT (TransNetV2, Souček & Lokoč) | https://github.com/allenday/transnetv2_pytorch |
+| Mistral Multimodal Embed 1B (`mistralai/Mistral-Multimodal-Embed-1B`, revision bfdaf7bd; embedding PoC only, lab) | 1B | Apache-2.0 (remote code read: no network/shell calls) | Apache-2.0 | https://huggingface.co/mistralai/Mistral-Multimodal-Embed-1B |
+| opencv-python-headless (PoC baseline only) | 5.1 | Apache-2.0 | – | https://github.com/opencv/opencv-python |
 | librosa | 1.0.1 | ISC | – | https://librosa.org |
 | SigLIP 2 (`google/siglip2-base-patch16-224`) | – | – | Apache-2.0 (model card) | https://huggingface.co/google/siglip2-base-patch16-224 |
 | transformers | 5.25.0 | Apache-2.0 | – | https://github.com/huggingface/transformers |
