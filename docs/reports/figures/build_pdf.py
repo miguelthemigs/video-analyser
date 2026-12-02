@@ -4,7 +4,7 @@ import re
 text = pathlib.Path(src).read_text()
 figdir = pathlib.Path(src).parent / "figures"
 text = re.sub(r"FIG:([\w-]+)", lambda m: (figdir / f"{m.group(1)}.svg").read_text(), text)
-body = markdown.markdown(text, extensions=["tables", "md_in_html"])
+body = markdown.markdown(text, extensions=["tables", "md_in_html", "fenced_code"])
 css = """
 @page { size: A4; margin: 16mm 17mm; }
 body { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-size: 10.3pt; line-height: 1.45; color: #1f2328; }
@@ -19,6 +19,8 @@ tr:nth-child(2n) td { background: #fbfcfd; }
 code { font-family: ui-monospace, Menlo, monospace; font-size: 8.6pt; background: #f2f4f6; padding: 1px 4px; border-radius: 4px; }
 em { color: #6b4e00; }
 .page-break { break-after: page; }
+pre { background: #f6f8fa; border: 1px solid #d8dee4; border-radius: 6px; padding: 8px 10px; font-size: 8.4pt; line-height: 1.35; break-inside: avoid; white-space: pre-wrap; }
+pre code { background: none; padding: 0; font-size: 8.4pt; }
 .diagram { margin: 6px 0 10px; break-inside: avoid; }
 .diagram svg { width: 100%; height: auto; }
 h2 { break-after: avoid; }

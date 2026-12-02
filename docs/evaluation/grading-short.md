@@ -7,16 +7,21 @@ built, so decisions are made by numbers and not by impression.
 **The analyser** turns a short video (up to 60 s) into one file an AI editor can read: shots, words
 with their times, sounds, and a description of each shot. Local tools measure; Claude describes.
 
-## TL;DR
+## TL;DR: how it works, in 4 steps
 
-- **Why:** Ruud asked how we know one option beats another. Answer: a fixed grading rule, set before
-  building, so choices are made by numbers.
-- **Answers:** code builds the test clips, so it knows every cut, word and text in advance. Nobody
-  labels by hand.
-- **Grades:** code gives every clip a grade from 0 to 10. No AI grades another AI.
-- **Deciding:** an option must win enough clips (e.g. 8 of 9) to be *clearly better*; if not, **the
-  cheaper option wins**.
-- **Proof:** expectations are committed to git first; `uv run va lab audit` re-checks everything.
+1. **We make the test videos** from real footage, and write down everything we put in (cuts, texts,
+   words). That list is the **answer key**.
+2. **The analyser watches the video** and writes down what it finds.
+3. **A simple program compares the two lists** and gives a grade out of 10.
+4. **Two options take the same test.** The higher grade wins; if the grades are about the same,
+   the cheaper one wins.
+
+**Where do the answers come from?** From us, not from an AI. A real video has no answer key unless
+someone writes one, so we build each test clip: a program cuts real footage at chosen moments, puts
+text on top, and adds a voice saying known words. Because it did all of that, it knows exactly
+what is in the clip. The AI tools are the students; they never see the answer key.
+
+Anyone can re-check the whole process with one command: `uv run va lab audit`.
 
 ## The three rules
 
@@ -124,14 +129,41 @@ a second). Somewhere in it: a title card with **two red squares** and the text *
 surf shot with the text **EXIT 4**, and a voice saying **"Hi, I'm Maria, and this is the north
 beach."**
 
-**Step 1: the answer sheet is written while the clip is built.** The builder knows it cut at frame
-28, 41, 57… (21 cuts), that the title card runs from frame 194 to 224, and that "Hi" starts at a
-known frame. Nobody watched the clip to write this.
+**Step 1: the answer sheet is written while the clip is built.** Nobody watched the clip to write
+this; the builder saved what it did (`clips/testset/action-02.json`, shortened):
 
-**Step 2: the analyser runs**, without seeing the answer sheet, and writes its own file.
+```json
+{ "cuts":  [28, 41, 57, 91, 108, "... 21 in total"],
+  "texts": [{"text": "NEXT STOP", "start_frame": 194, "end_frame": 224},
+            {"text": "EXIT 4",    "start_frame": 347, "end_frame": 390}],
+  "words": [{"text": "Hi", "start_frame": 177}, {"text": "I'm", "start_frame": 189}, "..."],
+  "probes": [{"kind": "colour", "groups": [["red"]],      "start_frame": 194},
+             {"kind": "count",  "groups": [["two", "2"]], "start_frame": 194}] }
+```
+
+**Step 2: the analyser runs**, without seeing the answer sheet, and writes its own file
+(`timeline.json`, shortened):
+
+```json
+{ "shots": [ "...",
+    { "shot_id": 11, "start_frame": 194, "end_frame": 224,
+      "description": {
+        "subjects": "two red squares above white bold text on a dark background",
+        "text_on_screen": ["NEXT STOP"], "speaker": "voiceover" } } ] }
+```
 
 **Step 3: the grader marks the cuts.** It takes each real cut and looks for the analyser's nearest
-cut. If it is within 2 frames, it is right.
+cut. If it is within 2 frames, it is right. The heart of it (`analyser/lab/score.py`, simplified):
+
+```python
+for real in answer_key.cuts:                     # e.g. real cut at frame 50
+    nearest = closest(analyser.cuts, real)        # analyser said 51
+    if abs(nearest - real) <= 2:  right += 1      # 1 frame off -> right
+    else:                         missed += 1
+false = [c for c in analyser.cuts                 # analyser cuts with no real cut nearby
+         if abs(closest(answer_key.cuts, c) - c) > 2]
+grade = 10 * f1(right, missed, false)             # 19 right, 2 missed, 0 false -> 9.5
+```
 
 | | Result |
 |---|---|
@@ -142,7 +174,16 @@ cut. If it is within 2 frames, it is right.
 | **Cut grade** | **9.5 / 10** |
 
 **Step 4: the grader marks Claude's descriptions.** It finds the analyser's shot that covers the
-title card and reads what Claude wrote there:
+title card, cleans the text (lower case, no punctuation) and looks for the required words:
+
+```python
+shot = the_shot_that_overlaps_most(analyser.shots, start=194, end=224)
+text = clean(shot.subjects)          # "two red squares above white bold text ..."
+"red" in text                        # True -> ✓
+"two" in text or "2" in text         # True -> ✓
+```
+
+What Claude wrote there:
 
 > *"two red squares above white bold text on a dark background" · text: "NEXT STOP" · speaker: voiceover*
 
