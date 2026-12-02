@@ -9,6 +9,9 @@ from analyser.clock import to_frame
 from analyser.forms import SoundTag, VideoInfo
 
 HOP_S = 0.01  # PANNs SED: 320 samples at 32 kHz
+# Tuned on practice clips only (clips/dev, seeds 100-105): the highest threshold that finds >= 70%
+# of their effects (0.10: 12 of 16, no false tags). Part 1 used 0.30, which found none.
+THRESHOLD = 0.10
 SPEECH = set(range(0, 8))  # Speech ... Speech synthesizer: Parakeet covers speech
 NOT_EVENTS = {500, 506, 507, 508, 509, 510, 511, 524, 525, 526}  # silence, room acoustics, radio
 MUSIC = set(range(27, 37)) | set(range(137, 283))  # singing, Music and its instruments/genres
@@ -29,7 +32,7 @@ def _labels() -> list[str]:
 
 
 def framewise_to_tags(scores: np.ndarray, labels: list[str], hop_s: float, info: VideoInfo,
-                      threshold: float = 0.3, min_s: float = 0.2,
+                      threshold: float = THRESHOLD, min_s: float = 0.2,
                       skip: set[int] = SPEECH | NOT_EVENTS) -> list[SoundTag]:
     """Each run of rows where a label scores >= threshold, lasting >= min_s, becomes one tag."""
     found = []

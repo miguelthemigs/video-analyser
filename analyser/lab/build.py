@@ -649,3 +649,32 @@ def build_all(out_dir: Path, per_type: int = 8, seconds: float = 20.0) -> list[T
         start = (s * 37.0) % (60 - seconds)  # windows spread over the 60 s AMI excerpt
         truths.append(podcast(s, start, seconds, out_dir))
     return truths
+
+
+# ---------- practice (dev) clips: thresholds are tuned on these only, never on the test clips ----------
+
+
+def dev_sounds(seed: int, out_dir: Path, seconds: int = 20) -> Truth:
+    """Practice clip for the sound threshold: beeps and noise bursts at random frames over a
+    noise bed and a click track (as in the action montages), with one silent gap."""
+    rng = random.Random(f"dev-sounds-{seed}")
+    n = seconds * FPS
+    audio = noise_bed(seconds * SR, rng)
+    click, beats = clicks(seconds * SR, 0.5, 0.0, 0.35)
+    audio += click
+    ranges, taken = [], []
+    for _ in range(4):
+        dur = rng.choice([0.3, 0.4, 0.6, 0.8])
+        f0 = rng.randrange(FPS, n - 2 * FPS)
+        if any(abs(f0 - t) < 2 * FPS for t in taken):
+            continue
+        taken.append(f0)
+        y = beep(dur, rng.choice([600, 800, 1000, 1500, 2000])) if rng.random() < 0.5 else burst(dur, rng)
+        audio[f0 * SR // FPS:f0 * SR // FPS + len(y)] += y
+        ranges.append(TruthRange(kind="effect", start_frame=f0, end_frame=f0 + int(round(dur * FPS))))
+    clip = f"dev-sounds-{seed}"
+    _grey_with_audio(clip, n, audio, out_dir)
+    t = Truth(clip=clip, kind="synthetic", source="construction", frames=n, fps_num=FPS, fps_den=1,
+              ranges=ranges, beats=beats, notes="practice clip for the sound threshold")
+    write_truth(t, out_dir)
+    return t

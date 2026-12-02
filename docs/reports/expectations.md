@@ -112,3 +112,18 @@ vs A + Sonnet**. It runs on the 9 first-run clips first (that is where A and Son
 the 9 hard clips, inside the $1.34 left; the runner stops at the budget. Same rule. Expected: no
 clear difference; Sonnet wins on price; if A + Sonnet breaks a guard rail or loses clearly, the
 setting stays A + Opus.
+
+## Part 1 re-scored with the fixes (committed before re-scoring)
+
+**What changes.** (1) Scorer v2: numbers and UK/US spellings are normalised on both sides
+("7" = "seven", "Harbor" = "harbour"); a word is "invented" only if it starts where nothing is said
+**and** matches no real word. (2) The sound threshold is 0.10 instead of 0.30, tuned on 6 practice
+clips (`clips/dev`, seeds 100-105, never the test clips): 12 of 16 practice effects found, no false
+tags. Same test clips, same truth hash; only the sounds step is re-run (local, free).
+
+| Gate | As first scored | Expected now |
+|---|---|---|
+| Computer voice WER ≤ 0.05 | 0.17 on the word gate, 0.08 on the montages | word gate about 0.06 ("old" → "O" stays wrong, so **still a narrow fail**); montages about 0.02 |
+| Invented words ≤ 1 per minute | 3.7 per minute | **0** (they were all real first words, early) |
+| Effects found ≥ 70% | 3 of 18 | about 60-75%; may pass |
+| AMI meeting WER ≤ 0.30 | 0.24 | about the same (a few numbers in the meeting) |

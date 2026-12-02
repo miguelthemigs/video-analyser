@@ -78,6 +78,36 @@ def norm(text: str) -> str:
     return re.sub(r"[^\w' ]+", " ", text.lower()).replace("_", " ").strip()
 
 
+_ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen " \
+        "fifteen sixteen seventeen eighteen nineteen".split()
+_TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
+# British and American spellings of the same word count as the same word (scorer v2)
+UK_US = {"harbour": "harbor", "colour": "color", "colours": "colors", "favourite": "favorite",
+         "centre": "center", "metre": "meter", "metres": "meters", "theatre": "theater",
+         "neighbour": "neighbor", "grey": "gray", "organise": "organize", "realise": "realize",
+         "travelled": "traveled", "programme": "program", "labour": "labor", "behaviour": "behavior"}
+
+
+def number_word(tok: str) -> str:
+    """'7' -> 'seven', '42' -> 'forty two' (0-99); anything else unchanged (scorer v2)."""
+    if not tok.isdigit() or len(tok) > 2:
+        return tok
+    n = int(tok)
+    if n < 20:
+        return _ONES[n]
+    return _TENS[n // 10] + ("" if n % 10 == 0 else " " + _ONES[n % 10])
+
+
+def word_tokens(text: str, v2: bool = True) -> list[str]:
+    toks = norm(text).split()
+    if not v2:
+        return toks
+    out = []
+    for tok in toks:
+        out += number_word(tok).split()
+    return [UK_US.get(x, x) for x in out]
+
+
 def norm_words(texts: list[str]) -> list[str]:
     return [w for t in texts for w in norm(t).split()]
 
@@ -116,31 +146,37 @@ class WordScore(BaseModel):
     timed: int
     median_start_err: float | None
     share_start_within_t: float | None
-    invented: int  # words starting inside a no-speech stretch of 0.5 s or more
+    invented: int  # v1: words starting inside a no-speech stretch of 0.5 s or more;
+    # v2: only words the alignment does not match to a real word
     invented_per_min: float | None
+    scorer: int = 2
 
 
-def score_words(found: list[tuple[str, int]], truth: Truth, tol: int) -> WordScore:
-    """found: (text, start_frame) per output word (start -1 when untimed)."""
+def score_words(found: list[tuple[str, int]], truth: Truth, tol: int, v2: bool = True) -> WordScore:
+    """found: (text, start_frame) per output word (start -1 when untimed).
+    v2 (after Part 1): numbers and UK/US spellings are normalised, and a word counts as invented
+    only if it starts in a no-speech stretch AND matches no real word."""
     f_tokens, f_starts = [], []
     for text, start in found:
-        for w in norm(text).split():
+        for w in word_tokens(text, v2):
             f_tokens.append(w)
             f_starts.append(start)
     t_tokens, t_starts = [], []
     for w in truth.words:
-        for tok in norm(w.text).split():
+        for tok in word_tokens(w.text, v2):
             t_tokens.append(tok)
             t_starts.append(w.start_frame)
     min_len = round(0.5 * truth.fps_num / truth.fps_den)
     stretches = [r for r in truth.no_speech if r.end_frame - r.start_frame >= min_len]
-    invented = sum(1 for s in f_starts if s is not None and s >= 0 and
-                   any(r.start_frame <= s < r.end_frame for r in stretches))
+    matched = {j for _, j in align_words(f_tokens, t_tokens)[2]} if (v2 and t_tokens) else set()
+    invented = sum(1 for j, s in enumerate(f_starts) if s is not None and s >= 0 and j not in matched
+                   and any(r.start_frame <= s < r.end_frame for r in stretches))
     minutes = sum(r.end_frame - r.start_frame for r in stretches) * truth.fps_den / truth.fps_num / 60
     if not t_tokens:
         return WordScore(truth=0, found=len(f_tokens), wer=None, recall=None, timed=0,
                          median_start_err=None, share_start_within_t=None, invented=invented,
-                         invented_per_min=round(invented / minutes, 2) if minutes else None)
+                         invented_per_min=round(invented / minutes, 2) if minutes else None,
+                         scorer=2 if v2 else 1)
     dist, hits, pairs = align_words(f_tokens, t_tokens)
     errs = sorted(abs(f_starts[j] - t_starts[i]) for i, j in pairs
                   if t_starts[i] is not None and f_starts[j] is not None and f_starts[j] >= 0)
@@ -149,7 +185,8 @@ def score_words(found: list[tuple[str, int]], truth: Truth, tol: int) -> WordSco
                      median_start_err=float(errs[len(errs) // 2]) if errs else None,
                      share_start_within_t=round(sum(e <= tol for e in errs) / len(errs), 4) if errs else None,
                      invented=invented,
-                     invented_per_min=round(invented / minutes, 2) if minutes else None)
+                     invented_per_min=round(invented / minutes, 2) if minutes else None,
+                     scorer=2 if v2 else 1)
 
 
 class RangeScore(BaseModel):

@@ -77,3 +77,17 @@ def test_fast_cuts_at_one_fps(clips, tmp_path):
 def test_truth_rejects_cut_outside_video():
     with pytest.raises(ValueError):
         T(cuts=[250])
+
+
+def test_v2_numbers_and_spellings_match():
+    t = T(words=[TruthWord(text="Seven", start_frame=10), TruthWord(text="harbour", start_frame=20)])
+    assert score_words([("7", 10), ("Harbor", 20)], t, tol=3).wer == 0.0
+    assert score_words([("7", 10), ("Harbor", 20)], t, tol=3, v2=False).wer == 1.0
+
+
+def test_v2_an_early_real_word_is_not_invented():
+    t = T(words=[TruthWord(text="Hi", start_frame=30)],
+          no_speech=[TruthRange(kind="effect", start_frame=0, end_frame=30)])
+    assert score_words([("Hi", 24)], t, tol=3).invented == 0
+    assert score_words([("Hi", 24)], t, tol=3, v2=False).invented == 1
+    assert score_words([("Hi", 24), ("um", 5)], t, tol=3).invented == 1
