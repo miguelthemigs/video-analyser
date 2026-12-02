@@ -1,0 +1,284 @@
+# Video Analyser: How It Was Built
+
+## TL;DR
+
+The Video Analyser turns a short video (up to 60 s) into one file, `timeline.json`, that an AI editor
+can read: every shot, every word with its time, the sounds, and a description of each shot. It was
+built in one pass, step by step, and every choice along the way was settled by a graded comparison
+(see *How We Grade*), not by feel.
+
+| Decision | Chosen | Why |
+|---|---|---|
+| How cuts are found | every frame, on the Mac, with **TransNetV2** | 26 of 26 clips beat 1 frame per second; TransNetV2 beat ffmpeg's detector |
+| Which frames Claude sees | **first, middle, last** of each shot | 1 per second left 14% of shots unseen; every frame cost 1.6× for nothing |
+| How Claude is called | **one call for the whole video** | no clear quality difference; 31% cheaper |
+| Which model | **Sonnet** for shots, Opus for the summary | no clear quality difference; 44% cheaper |
+| Reference matching by embeddings | **not adopted** | plain measurement beat every embedding |
+
+**Against Gemini** (Gemini 4 Carbon, 18 clips): our analyser is **clearly better on timing** (9.0 vs
+4.1) and **editing usefulness** (9.0 vs 5.4); **no clear difference** on completeness and
+understanding. Gemini costs about half as much per clip but takes 4× as long. On real footage, Gemini
+found more sounds, but invented 10 cuts in a single continuous take.
+
+## The starting point
+
+The plan had three parts: **measure** (local tools), **describe** (Claude), **compare** (Gemini).
+After Ruud's review, one thing came first: a written agreement on how every choice would be graded,
+with answers that code builds, never a person and never an AI. Only then did the building start.
+
+## Step 1: one clock for everything
+
+A phone video often has a variable frame rate, so "frame 50" and "2.00 seconds" can disagree. The
+first step, `prepare`, makes a constant-frame-rate copy so the frame number can be the only clock:
+
+```python
+# analyser/steps/prepare.py (simplified)
+ffmpeg("-i", video, "-fps_mode", "cfr", "-r", "25/1", "video.mp4")   # constant frame rate
+ffmpeg("-i", video, "-vn", "-ac", "1", "-ar", "32000", "audio.wav")  # one mono audio file
+if duration > 60: raise StepFailed("prepare", "the limit is 60 s")
+```
+
+<div class="decision" markdown="1">
+**Decision: the frame number is the only clock.** Every time in `timeline.json` is a frame number
+counted by code; Claude never writes a time. *Tested:* on a 29.97 fps clip every cut found landed on
+the exact frame.
+</div>
+
+## Step 2: five measuring tools at the same time
+
+The tools that measure run on the Mac, side by side, in a LangGraph graph. Each writes its own file,
+and `merge` waits for all five:
+
+```python
+# analyser/graph.py
+for tool in ("cuts", "ffmpeg", "speech", "sounds", "beats"):
+    g.add_edge("prepare", tool)                       # five branches start together
+g.add_edge(["cuts", "ffmpeg", "speech", "sounds", "beats"], "merge")   # merge waits for all
+```
+
+| Tool | Finds |
+|---|---|
+| TransNetV2 | cuts (shot borders) |
+| ffmpeg | silences, black frames, loudness |
+| Parakeet | every spoken word, with its start frame |
+| PANNs | music and sound effects |
+| librosa | beats |
+
+<div class="decision" markdown="1">
+**Decision: look at every frame, not one per second.** Gemini looks at 1 frame per second, so we
+tested that against every frame on 26 clips. Every frame won **26 of 26** (cut grade 9.4 vs 0.8). At
+1 per second, 40 of 107 short action shots were never seen at all. Looking at every frame runs on the
+Mac in 0.2 s, so it costs nothing.
+</div>
+
+<div class="decision" markdown="1">
+**Decision: TransNetV2 replaces ffmpeg's cut detector.** ffmpeg's `scdet` missed every fade and
+dissolve and saw a camera flash as two cuts. TransNetV2, a small model built for exactly this, won
+6 clips to 0 (20 ties): on fast action, **168 of 173** cuts on the exact frame with no false cuts,
+against 157 with 10 false. It takes 3 s per clip instead of 0.2 s, still free.
+</div>
+
+## Step 3: merge, with shots as the spine
+
+`merge` turns the five lists into one timeline: the cuts make the shots, and every word, sound and
+beat is placed in the shot it belongs to. A word inside a silence is dropped, because the speech
+model sometimes invents words in silence.
+
+<div class="decision" markdown="1">
+**Fix found by testing: keep the edge words.** The first rule dropped a word when its *middle* fell in
+a silence. But the speech model stretches a sentence's last word into the silence after it, so real
+last words ("beach", "harbour") disappeared. Now a word is dropped only when **at least 80%** of it is
+silent. Word errors on clear speech fell from 6% to 4%.
+</div>
+
+## Step 4: test clips that come with their answers
+
+To grade anything, we needed clips whose answers are known. A builder program makes them from real,
+openly licensed footage (a real meeting, sports clips, Big Buck Bunny) and writes the answer key while
+it builds:
+
+```python
+# analyser/lab/build.py (simplified)
+for piece in pieces:                    # e.g. 28 frames of kitesurf, 13 of bike, ...
+    if frame > 0:
+        answer_key.cuts.append(frame)   # the cut is exactly where we glue
+    glue(piece); frame += piece.length
+draw_text("NEXT STOP", frames=(194, 224)); answer_key.texts.append(("NEXT STOP", 194, 224))
+paste_voice("Hi", at_frame=177);         answer_key.words.append(("Hi", 177))
+```
+
+<div class="decision" markdown="1">
+**Bug caught before any comparison.** Joining pieces from different sources made ffmpeg restart its
+frame counter, so a burned-in text landed on the wrong shot. A frame-count check on every clip and a
+look at contact sheets caught it; every piece is now encoded the same way.
+</div>
+
+## Step 5: choose the frames Claude sees
+
+Claude is paid per image, so it does not see every frame. For each shot, code picks the first, middle
+and last frame, resizes them to fit 1280×720, and SigLIP 2 removes near-duplicates (a still shot
+keeps one frame).
+
+<div class="decision" markdown="1">
+**Decision: three chosen frames per shot.** One frame per second left **17 of 121 shots** with no
+frame at all (14%, over the 5% limit), so it is out. Every frame cost **1.6×** for the same grade.
+Three chosen frames is the right point between the two.
+</div>
+
+## Step 6: Claude describes the shots
+
+Claude fills a fixed form for each shot. The form has closed lists, so code can check every answer;
+a wrong answer is asked once more, then marked `failed`, and the run goes on:
+
+```python
+# analyser/forms.py
+class ShotDescription(BaseModel):
+    shot_id: int
+    location: str
+    subjects: str
+    action: str
+    framing: Literal["close-up", "medium", "wide"]
+    text_on_screen: list[str]
+    speaker: Literal["voiceover", "on-screen person", "nobody"]
+
+# analyser/steps/describe_shot.py
+def check_shot(desc, expected_id):          # a rule in code, not another AI
+    if desc.shot_id != expected_id: return "wrong shot id"
+    if not desc.action.strip():     return "empty action"
+```
+
+<div class="decision" markdown="1">
+**Decision: one Claude call for the whole video (A), not one per shot (B).** On 18 clips, B won 3,
+A won 0, and 15 were ties. 3 wins is too few to be "clearly better", so by the rule the cheaper one
+wins: **A, 31% cheaper**. A is a little slower (20 s against 14 s per clip).
+</div>
+
+<div class="decision" markdown="1">
+**Decision: Sonnet, not Opus, for the shots.** On 18 clips, Opus won 4, Sonnet 0, 14 ties: not
+clearly better, so **Sonnet, 44% cheaper**. Together, A + Sonnet costs **$0.27 per minute** of video
+instead of $0.68, and fast-cut action drops under the $0.70 limit. The price: on 17 clips it made
+13 more mistakes, 9 of them on people a few pixels tall in wide room shots. B + Opus stays available
+as a quality mode.
+</div>
+
+## Step 7: the summary and the final file
+
+A last Claude call (Opus) reads all the shot forms, the words and the sounds, as text only, and
+writes the summary. `end` puts everything into `timeline.json`:
+
+```json
+{ "video": {"frames": 515, "frame_rate": "25/1"},
+  "summary": {"summary": "A fast-cut action-sports montage ...", "structure": {...}},
+  "shots": [{"shot_id": 11, "start_frame": 194, "end_frame": 224,
+             "description": {"subjects": "two red squares ...", "text_on_screen": ["NEXT STOP"]}}],
+  "transcript": [{"id": "w1", "text": "Hi", "start_frame": 177, "shots": [7]}],
+  "run": {"total_cost_usd": 0.15, "total_seconds": 18.4} }
+```
+
+## A side experiment: Mistral embeddings
+
+Ruud suggested matching a clip against reference clips (a wanted camera move, a colour look) with
+Mistral's video embeddings. We tested it locally on 140 clips with known properties.
+
+<div class="decision" markdown="1">
+**Decision: not adopted.** For camera movement every embedding, Mistral's included, was at chance
+(right 28-32% of the time); a plain optical-flow measurement was right **88%** of the time and told
+zoom in from zoom out every time. Embeddings describe *what* is in a picture, not *how* it was filmed.
+</div>
+
+## Step 8: the comparison with Gemini
+
+The research question: *to what extent does this analyser match Gemini?* Gemini gets the whole clip
+(it looks at 1 frame per second) and is asked for the same outputs: shots with times and the same
+form, every word with its time, sounds, a summary. Its times come back in seconds and code turns them
+into frames. Then the same grader scores both against the same answer key.
+
+```python
+# analyser/lab/gemini.py (simplified)
+f = client.files.upload(file="clip.mp4")
+answer = client.models.generate_content(
+    model="gemini-4-carbon", contents=[f, PROMPT],
+    config={"response_schema": GeminiAnswer})        # the same form as ours
+frame = round(answer.shots[1].start_s * 25)          # seconds -> frames, by code
+```
+
+**18 built clips, four criteria, grades out of 10:**
+
+| Criterion | Plain question | Ours | Gemini | Clip wins | Verdict |
+|---|---|---|---|---|---|
+| **Completeness** | how much of what is in the clip was found? | 9.2 | 9.0 | 6-1, 11 ties | no clear difference |
+| **Temporal accuracy** | of what was found, how much is at the right moment? | **9.0** | 4.1 | **18-0** | **ours better** |
+| **Editing usefulness** | can an editor work from it? | **9.0** | 5.4 | **13-2** | **ours better** |
+| **Understanding** | did it get what is in the clip? | 9.3 | 9.5 | 3-6, 9 ties | no clear difference |
+| Cost per clip | | $0.08 | **$0.04** | | Gemini cheaper |
+| Time per clip | | **19 s** | 81 s | | ours faster |
+
+**Why.** Gemini sees one frame per second, so its cuts land on or near whole seconds: only **22%** of
+the cuts it found were on the right frame (ours 100%), typically 8 frames off. On fast action it
+found 79 of 108 cuts at all (ours 105). Its word times are about twice as far off (4 frames against 2). Its shots
+tiled the video on only 8 of 18 clips (gaps or overlaps), which hurts editing. On *what* is in the
+clip it is as good as ours: better on the podcast's wide room shots (who speaks, how many people),
+worse on fast action.
+
+**Points** (cuts, all clips): ours found **41** real cuts Gemini missed; Gemini found **3** we missed
+and invented **18**; ours invented none. Points: ours +41, Gemini −15.
+
+<div class="decision" markdown="1">
+**Answer to the research question.** Our analyser matches Gemini on *what* is in a video and beats it
+clearly on *when* things happen, which is what an editor needs (a cut on the exact frame, a word on
+the right frame). Gemini is about half the price and needs no local tools, but is 4× slower and its
+timeline cannot be cut on directly.
+</div>
+
+**Reality check on real labelled videos** (answers from the datasets, not from us; 2 clips each, too
+few for a verdict):
+
+| Clip | Answer key | Ours | Gemini |
+|---|---|---|---|
+| BBC Planet Earth, episode 1 | 4 real cuts (BBC labels) | 4 of 4, exact frame | 3 found, 1 on the exact frame |
+| BBC Planet Earth, episode 2 | 4 real cuts | 4 of 4, exact frame | 4 found, 1 on the exact frame |
+| Perception Test phone video 1 | single take, 8 sound events | **0 false cuts**; 3 of 8 sounds | **10 invented cuts**; **7 of 8** sounds |
+| Perception Test phone video 2 | single take, 10 sound events | 0 false cuts; 3 of 10 sounds | 0 false cuts; **8 of 10** sounds |
+
+On real footage our cut finder held up (8 of 8 exact). Gemini split one continuous take into a new
+"shot" for every action. But Gemini found far more real sounds (15 of 18 against our 6): our sound
+tool is the weakest part of the analyser.
+
+## All results in one place
+
+| Comparison | Clips | Result | Decided |
+|---|---|---|---|
+| Cuts: every frame vs 1 per second | 26 | 26 wins of 26 | every frame |
+| Cuts: TransNetV2 vs ffmpeg | 26 | 6 wins, 0 losses | TransNetV2 |
+| Frames: 3 chosen vs 1 per second | 9 | 1 per second fails 14% of shots | 3 chosen |
+| Frames: every frame vs 3 chosen | 2 | same grade, 1.6× the price | 3 chosen |
+| Claude: per shot (B) vs one call (A) | 18 | 3-0, 15 ties | A (cheaper) |
+| Claude: Opus vs Sonnet | 18 | 4-0, 14 ties | Sonnet (cheaper) |
+| Embeddings vs measurement | 140 | 0.32 vs 0.88 on camera moves | measurement |
+| **Ours vs Gemini: temporal accuracy** | 18 | 18-0 | **ours** |
+| **Ours vs Gemini: editing usefulness** | 18 | 13-2 | **ours** |
+| Ours vs Gemini: completeness | 18 | 6-1, 11 ties | no clear difference |
+| Ours vs Gemini: understanding | 18 | 3-6, 9 ties | no clear difference |
+
+<div class="diagram">FIG:price-quality</div>
+
+*Price against quality on the same 17 clips. Up and left is better.*
+
+## Problems found along the way
+
+| Problem | What was done |
+|---|---|
+| Homebrew belonged to another user; ffmpeg could not be installed | ffmpeg from conda-forge, in the user's folder |
+| ffmpeg restarted its frame counter when joining clips | every piece encoded the same way; frame counts checked |
+| The speech model writes "7" for "seven" and starts first words early | the word check accepts both forms; merge keeps edge words |
+| Every-frame extraction ran ffmpeg out of memory | frames selected as ranges |
+| The first decision script left out the cost and failure limits | added before deciding; it changed one verdict |
+| The test clips were too easy: almost every setting scored 9.5-10 | harder clips built; still mostly ties, which is why the cheaper options won |
+
+## Next
+
+1. **Sounds**: Gemini found 15 of 18 real sounds, ours 6. Test a better local sound tool, or ask
+   Claude about sounds from the audio.
+2. **Harder description tests** (small objects, counts, actions), with more real labelled footage.
+3. The **wide room shots** on the podcast: send Claude a sharper frame, or use B + Opus there.
+4. The **server and the four screens**.

@@ -19,6 +19,9 @@ tr:nth-child(2n) td { background: #fbfcfd; }
 code { font-family: ui-monospace, Menlo, monospace; font-size: 8.6pt; background: #f2f4f6; padding: 1px 4px; border-radius: 4px; }
 em { color: #6b4e00; }
 .page-break { break-after: page; }
+.decision { border-left: 6px solid #d97706; background: #fff7ed; padding: 8px 14px; margin: 12px 0; border-radius: 4px; break-inside: avoid; }
+.decision p { margin: 0; }
+.decision strong:first-child { color: #9a3412; }
 pre { background: #f6f8fa; border: 1px solid #d8dee4; border-radius: 6px; padding: 8px 10px; font-size: 8.4pt; line-height: 1.35; break-inside: avoid; white-space: pre-wrap; }
 pre code { background: none; padding: 0; font-size: 8.4pt; }
 .diagram { margin: 6px 0 10px; break-inside: avoid; }

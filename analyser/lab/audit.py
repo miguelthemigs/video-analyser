@@ -28,6 +28,10 @@ CHECKS = [
      "docs/reports/data/transnet.json"),
     ("## Mistral Multimodal Embed proof of concept (committed before any embedding run)", "file",
      "docs/reports/data/embed-poc.json"),
+    ("## Part 3: our analyser vs Gemini, and real labelled videos (committed before any Part 3 run)",
+     "runs", "runs/part3/ours/*/run.json"),
+    ("## Part 3: our analyser vs Gemini, and real labelled videos (committed before any Part 3 run)",
+     "file", "runs/part3/gemini/*/call.json"),
 ]
 HASHES = [("clips/testset", "truth_hash_part2"), ("clips/testset-hard", "truth_hash_hard")]
 
@@ -63,9 +67,10 @@ def audit(root: Path = Path(".")) -> dict:
             "checked": len(starts), "first_run": min(starts).isoformat() if starts else None,
             "before_commit": len(early), "ok": ok})
         report["ok"] &= ok
-    for p in root.glob("runs/part2*/*/*/run.json"):
+    for p in [*root.glob("runs/part2*/*/*/run.json"), *root.glob("runs/part3/ours/*/run.json")]:
         report["claude_cost_usd"] += json.loads(p.read_text()).get("total_cost_usd") or 0
     report["claude_cost_usd"] = round(report["claude_cost_usd"], 2)
+    report["gemini_cost_usd"] = round(sum(json.loads(p.read_text())["cost_usd"] for p in root.glob("runs/part3/gemini/*/call.json")), 2)
     return report
 
 
@@ -76,6 +81,6 @@ def main() -> int:
     for e in r["expectation_first"]:
         print(f"{'OK  ' if e['ok'] else 'FAIL'} {e['expectation'][:62]:<62} committed {e['committed']}  "
               f"first {e['first_run']}  ({e['checked']} checked, {e['before_commit']} before)")
-    print(f"Claude cost logged by all runs: ${r['claude_cost_usd']:.2f}")
+    print(f"Claude cost logged by all runs: ${r['claude_cost_usd']:.2f}; Gemini: ${r['gemini_cost_usd']:.2f}")
     print("AUDIT", "PASSED" if r["ok"] else "FAILED")
     return 0 if r["ok"] else 1

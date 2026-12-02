@@ -39,6 +39,7 @@ Anyone can re-check the whole process with one command: `uv run va lab audit`.
 | Action | five single-take sports clips, cut into 15-24 shots | very short shots, fast motion |
 | Animation | Big Buck Bunny, re-cut, with a voiceover | drawn pictures, music |
 | Gates | fades, dissolves, flashes, timed words, sounds | the tools' known weak spots |
+| Real (labelled) | BBC Planet Earth (cuts labelled by the BBC dataset's authors) and Perception Test phone videos (sounds labelled by DeepMind) | real footage; answers from the datasets, not from us |
 
 ## Key words
 
@@ -112,9 +113,9 @@ Both are scored by the same code, against the same answers.
 | The decision | Code counts the wins, applies the price rule and the limits |
 | The budget | Every Claude call logs its cost; the runner stops at the budget |
 
-Anyone can re-run every check with `uv run va lab audit`. On 2 Dec 2026 it **passed**: 7 comparisons,
-128 runs, $15.03 spent. Limit: Claude Code wrote the code and the reports, so git and the audit are the
-safeguards; departures from the plan are listed in *Results and Decisions*.
+Anyone can re-run every check with `uv run va lab audit`. On 2 Dec 2026 it **passed**: 8 comparisons,
+172 runs, $16.45 on Claude and $0.91 on Gemini. Limit: Claude Code wrote the code and the reports, so git and the audit are the
+safeguards; departures from the plan are listed in *How It Was Built*.
 
 <div class="page-break"></div>
 

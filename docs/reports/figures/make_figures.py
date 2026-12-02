@@ -76,16 +76,16 @@ def price_quality() -> str:
     for c in (0.0, 0.2, 0.4, 0.6, 0.8):
         s.append(f'<text x="{X(c):.1f}" y="{H - B + 16}" text-anchor="middle" fill="#555">${c:.1f}</text>')
     for d in (0.90, 0.95, 1.0):
-        s.append(f'<text x="{L - 6}" y="{Y(d) + 4:.1f}" text-anchor="end" fill="#555">{d:.2f}</text>')
+        s.append(f'<text x="{L - 6}" y="{Y(d) + 4:.1f}" text-anchor="end" fill="#555">{d * 10:.1f}</text>')
         s.append(f'<line x1="{L}" y1="{Y(d):.1f}" x2="{W - 20}" y2="{Y(d):.1f}" stroke="#eee"/>')
     s.append(f'<text x="{(L + W) / 2}" y="{H - 6}" text-anchor="middle" fill="#333">Claude cost per minute of video (median)</text>')
-    s.append(f'<text x="14" y="{(T + H - B) / 2}" fill="#333" transform="rotate(-90 14 {(T + H - B) / 2})" text-anchor="middle">quality D (mean)</text>')
+    s.append(f'<text x="14" y="{(T + H - B) / 2}" fill="#333" transform="rotate(-90 14 {(T + H - B) / 2})" text-anchor="middle">quality grade (out of 10)</text>')
     offs = {"B": (-10, -10, "end"), "A": (-10, -8, "end"), "B-sonnet": (10, 14, "start"),
             "A-sonnet": (10, 4, "start"), "B-1fps": (-10, -26, "end")}
     for v, label, col, c, d in pts:
         dx, dy, anc = offs[v]
         s.append(f'<circle cx="{X(c):.1f}" cy="{Y(d):.1f}" r="7" fill="{col}"/>')
-        s.append(f'<text x="{X(c) + dx:.1f}" y="{Y(d) + dy:.1f}" fill="{col}" text-anchor="{anc}" font-weight="bold">{label}: ${c:.2f}, {d:.3f}</text>')
+        s.append(f'<text x="{X(c) + dx:.1f}" y="{Y(d) + dy:.1f}" fill="{col}" text-anchor="{anc}" font-weight="bold">{label}: ${c:.2f}, {d * 10:.1f}</text>')
     s.append("</svg>")
     return "".join(s)
 

@@ -8,7 +8,7 @@ its time, music, effects and silences, and a short description of each shot. Sma
 This document shows how it is built at three zoom levels (the C4 model: **context** = who and what
 it talks to, **containers** = the running pieces, **components** = the steps inside the pipeline),
 then why each choice was made. "Measured" marks a choice settled by a graded comparison
-(*Results and Decisions*).
+(*How It Was Built*).
 
 ## 1. Context (C4 level 1)
 
@@ -34,7 +34,7 @@ then why each choice was made. "Measured" marks a choice settled by a graded com
 <text x="655" y="290" fill="#fff" text-anchor="middle" font-size="11">Hugging Face, Zenodo</text>
 <rect x="20" y="230" width="170" height="74" rx="8" fill="#fff" stroke="#888" stroke-dasharray="5 4"/>
 <text x="105" y="254" fill="#333" text-anchor="middle" font-weight="bold">Gemini API</text>
-<text x="105" y="272" fill="#666" text-anchor="middle">[planned, Part 3]</text>
+<text x="105" y="272" fill="#666" text-anchor="middle">[comparison only]</text>
 <text x="105" y="288" fill="#333" text-anchor="middle" font-size="11">the Part 3 comparison</text>
 <line x1="190" y1="80" x2="268" y2="130" stroke="#445" stroke-width="1.5" marker-end="url(#a1)"/>
 <text x="96" y="150" fill="#334" font-size="11">video in,</text><text x="96" y="164" fill="#334" font-size="11">timeline.json out</text>
@@ -52,7 +52,7 @@ then why each choice was made. "Measured" marks a choice settled by a graded com
 | Video Analyser | Measures cuts, speech, sounds and beats locally; asks Claude to describe each shot | – |
 | Anthropic API | Fills one fixed form per shot, and the summary | yes: resized frames and text, never the video |
 | Model hubs | Parakeet, PANNs and SigLIP 2 weights, downloaded once | download only |
-| Gemini (planned) | the Part 3 comparison | not yet |
+| Gemini 4 Carbon | the Part 3 comparison only | yes: the 22 test clips, then deleted |
 
 ## 2. Containers (C4 level 2)
 
@@ -173,11 +173,12 @@ then why each choice was made. "Measured" marks a choice settled by a graded com
 | Frames per shot | First, middle, last (one every 3 s over 10 s), resized to fit 1280×720, near-duplicates removed with SigLIP 2 | enough to read a shot, cheap | 1 fps left 14% of shots with no frame (out); every frame cost 1.6× for the same quality. **Measured** |
 | Models | **Sonnet** for the shots, **Opus** for the summary; one setting each | lets price and quality be traded per call type | on 18 clips (with B) and 17 (with A), no clear difference; Sonnet 44% cheaper. A + Sonnet: $0.27 per minute (was $0.68), every video type under the $0.70 limit. **Measured** |
 | Effort | "medium" for every call, no server-side model fallback | a fair comparison needs the same settings and no silent switch | – |
-| Orchestration | LangGraph: parallel edges for the four tools, `Send` for the shots, reducers to collect | the graph is the workflow; parallel where nothing depends on anything | the four tools overlap in time (tested); shots run in parallel |
+| Orchestration | LangGraph: parallel edges for the five measuring tools, `Send` for the shots, reducers to collect | the graph is the workflow; parallel where nothing depends on anything | the five tools overlap in time (tested); shots run in parallel |
 | Saving | Every step writes a file; every call logs tokens, images, cost, time | a run can be followed and audited; it made the budget guard possible | the Part 2 runner stopped itself at a fixed budget |
 | Truth | A separate lab builds clips with known answers; nothing is labelled by hand or drafted from a tool's output | the tools cannot grade themselves | found its own bug (frame counter restarts) before any comparison |
 | Reference matching | Not with embeddings (Mistral embed tested locally and not adopted) | the supervisor's idea: find the closest reference clip | camera move: every embedding at chance (P@1 0.28-0.32, zoom order 0.50); optical flow 0.88 and 1.00. **Measured** |
-| Screen | FastAPI + React, only shows | logic stays in Python | not built yet (Part 3) |
+| Local measurement vs one big model | Measure on every frame locally; Claude only describes | an editor needs exact frames | against Gemini 4 Carbon on 18 clips: timing 9.0 vs 4.1 (18-0), editing 9.0 vs 5.4 (13-2), completeness and understanding no clear difference; Gemini half the price, 4× slower, found more real sounds. **Measured** |
+| Screen | FastAPI + React, only shows | logic stays in Python | not built yet |
 
 **What the architecture costs.** Cost follows the number of shots, not the length. With the
 default (A + Sonnet): about $0.08 per minute for a podcast, $0.28 for animation, $0.46 for fast-cut
