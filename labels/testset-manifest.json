@@ -37,5 +37,7 @@
   "podcast-07"
  ],
  "truth_hash": "7882743fcf6e807d",
- "note": "hash of the truth files the comparisons are scored against; built by analyser/lab/build.py"
+ "note": "hash of the truth files the comparisons are scored against; built by analyser/lab/build.py",
+ "truth_hash_part2": "75d7a315a13aeb7e",
+ "part2_change": "name probes accept common spellings (Sofia/Sophia, ...), set before any Part 2 run"
 }

@@ -29,6 +29,10 @@ COLOURS = {"red": "#e02020", "yellow": "#f0d020", "blue": "#2040e0", "green": "#
            "white": "#f0f0f0", "orange": "#f08020", "purple": "#8030c0"}
 NUMBERS = {2: "two", 3: "three", 4: "four", 5: "five"}
 NAMES = ["Anna", "Maria", "Tomas", "Lucas", "Sofia", "Daniel"]
+# speech-to-text may spell a name either way; added before any Part 2 run
+NAME_VARIANTS = {"anna": ["anna", "ana", "ann"], "maria": ["maria", "mariah"],
+                 "tomas": ["tomas", "thomas", "tomás"], "lucas": ["lucas", "lukas", "luca"],
+                 "sofia": ["sofia", "sophia"], "daniel": ["daniel", "danielle"]}
 PLACES = ["the river trail", "the forest", "the old harbour", "the hill road", "the north beach"]
 CARD_TEXT = ["DAY ONE", "ROUND TWO", "LAST LAP", "TRAIL MAP", "NEXT STOP", "PART THREE"]
 LOWER_TEXT = ["LIVE CAM 2", "OPEN 24 HOURS", "NORTH GATE", "TEAM BLUE", "STUDIO B", "EXIT 4"]
@@ -340,7 +344,7 @@ def montage(kind: str, seed: int, total_s: float, out_dir: Path, describe: bool 
     probes = [Probe(kind="colour", where="shot", groups=[[colour]], start_frame=ca, end_frame=cb),
               Probe(kind="count", where="shot", groups=[[NUMBERS[count], str(count)]],
                     start_frame=ca, end_frame=cb),
-              Probe(kind="name", where="transcript+summary", groups=[[name.lower()]])]
+              Probe(kind="name", where="transcript+summary", groups=[NAME_VARIANTS[name.lower()]])]
     t = Truth(clip=clip, kind=kind, source="construction", frames=total, fps_num=FPS, fps_den=1,
               cuts=cuts, words=words, no_speech=no_speech(spans, total), ranges=ranges,
               beats=beats, texts=texts, shots=tshots, probes=probes,

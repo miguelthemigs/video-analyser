@@ -40,3 +40,35 @@ frames, per clip, on the 26 clips with at least 3 cuts.
 
 **What would surprise me.** 1fps winning any clip with cuts; EF missing cuts on the podcast; any
 frame count of a run not matching its truth file.
+
+## Part 2: Describe (committed before any Claude call)
+
+**Budget.** $15 in total (the owner's limit). That buys about 9 test clips per comparison: 3
+podcast, 3 action, 3 animation (seeds 00-02), 20 s each. With 9 clips a winner needs 8 of 9
+non-tied clips (or 5 of 5, 6 of 6, 7 of 8): only big, steady differences can show.
+
+**Primary metric.** The description score D per clip (grading §2.3): the mean of framing accuracy
+(podcast only, from the camera), speaker accuracy, on-screen text found, and the probes (colour and
+count of the squares on the title card, the voiceover name in transcript and summary, four people in
+the room view). A failed shot scores zero. Everything is checked by code.
+
+**Change made before any Part 2 run:** the name probes accept the usual spellings (Sofia/Sophia,
+Tomas/Thomas, Lucas/Lukas, Anna/Ana/Ann, Maria/Mariah, Daniel/Danielle), because speech-to-text may
+write either; the truth hash was re-frozen (`labels/testset-manifest.json`, `truth_hash_part2`).
+
+| Step | Comparison | Expected |
+|---|---|---|
+| N | B (Opus, first-middle-last) run twice, nothing changed | D differs by less than 0.05 on most clips; δ stays 0.05 |
+| 2.1 | A (one call) vs B (one call per shot) | B a little better on the action clips (about 20 shots in one call), equal on the podcast (5-7 shots). Not enough for "clearly better" on 9 clips. A is cheaper, so **the rule may pick A**; that would go to the owner before the Design changes (grading §5.2). |
+| 2.2 | 1 fps vs first-middle-last | 1 fps leaves about a third of the action shots and a quarter of the animation shots with no frame, so they fail: **first-middle-last clearly better** on action and animation, tie on podcast |
+| 2.2b | every frame vs the winner, on the 2-3 fast clips only | no clear difference at several times the images and cost: the winner stays |
+| 2.3 | Sonnet vs Opus for the shot calls (summary stays Opus) | no clear difference; Sonnet costs half, so **Sonnet wins the tie**; its failure rate within 2 points of Opus |
+
+**Levels I expect for B with Opus.** Speaker right on about 85% of scored shots (the voiceover is
+given as text per shot, which helps); burned-in text found about 90%; the squares' colour about 95%
+and their count about 85%; the name about 80% (it depends on Parakeet spelling it); people in the
+room view about 50% (the people are small at 352x288). Cost about $0.3-0.5 per action clip (20+
+calls) and under $0.10 per podcast clip.
+
+**What would surprise me.** A beating B on the action clips; Sonnet clearly worse than Opus; any
+shot failing twice for a reason other than "no frame".
