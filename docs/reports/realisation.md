@@ -175,16 +175,68 @@ writes the summary. `end` puts everything into `timeline.json`:
   "run": {"total_cost_usd": 0.15, "total_seconds": 18.4} }
 ```
 
-## A side experiment: Mistral embeddings
+<div class="page-break"></div>
 
-Ruud suggested matching a clip against reference clips (a wanted camera move, a colour look) with
-Mistral's video embeddings. We tested it locally on 140 clips with known properties.
+## Side experiment: Mistral embeddings
+
+**What it is.** An *embedding* turns a picture or a video into a list of 1,024 numbers, so that
+similar things get similar numbers. You can then find "the closest" video by comparing the numbers,
+the way a search engine finds the closest text. Mistral's new model, **Mistral Multimodal Embed**
+(Apache 2.0, released 30 Nov 2026), does this for whole videos: it reads 16 frames in order.
+
+**Ruud's idea.** Keep a few reference clips (a camera move you want, a colour look you want), turn
+them into numbers, and for a new clip find the closest reference: "this shot is close to a slow zoom
+in". The question for us: **can it tell what a video looks like and how it was filmed, better than
+what we already have?**
+
+**How it was set up.** Everything ran on the Mac, for free; nothing was sent to Mistral.
+
+| Set | How the clips were made | Clips | The property to find |
+|---|---|---|---|
+| What is shown | 4-second pieces of our footage | 30 | bike, surf, skate, kite, cartoon, meeting |
+| Camera move | ffmpeg moves a virtual camera over 10 stills | 50 | static, pan left, pan right, zoom in, zoom out |
+| Colour look | ffmpeg filters on the same 10 stills | 60 | neutral, black and white, sepia, warm, cool, high contrast |
+
+<div class="diagram">FIG:embed-clips</div>
+
+**The trick that keeps it honest:** a clip is only compared with references made from *other* stills,
+so a match has to come from the camera move or the colour, not from recognising the same picture.
+
+**Four ways of turning a clip into numbers** were compared, all scored by the same code:
+
+```python
+# analyser/lab/embed_poc.py (simplified)
+frames = sixteen_evenly_spaced_frames(clip)
+mistral_video = model.get_video_features([frames])        # Mistral: the whole clip, in order
+mistral_image = model.get_image_features(frames).mean()   # Mistral: per frame, averaged
+siglip        = siglip2.get_image_features(frames).mean() # what the analyser already uses
+measured      = optical_flow(frames) or colour_histogram(frames)   # plain measurement, no AI
+
+closest = max(references_from_other_stills, key=lambda ref: similarity(clip, ref))
+right   = closest.property == clip.property               # e.g. both "zoom in"
+```
+
+<div class="diagram">FIG:embed-results</div>
+
+**What happened.**
+
+- **What is shown:** every method got every clip right (10 / 10). Too easy to separate them.
+- **Camera move:** every embedding, Mistral's video model included, was at chance (about 3 / 10).
+  Plain optical flow, which just measures how the pixels move, got **8.8 / 10**, and told zoom in
+  from zoom out every time; Mistral's video model did that half the time, a coin flip.
+- **Colour look:** Mistral's *image* average did best (9.0), but its *video* model (6.5) lost to a
+  simple colour histogram (8.3).
+- **Speed:** 1.5 s per clip on the Mac. Fine.
 
 <div class="decision" markdown="1">
-**Decision: not adopted.** For camera movement every embedding, Mistral's included, was at chance
-(right 28-32% of the time); a plain optical-flow measurement was right **88%** of the time and told
-zoom in from zoom out every time. Embeddings describe *what* is in a picture, not *how* it was filmed.
+**Decision: Mistral embeddings are not adopted.** Three of the four marks set before the test failed.
+Embeddings describe *what* is in a picture, not *how* it was filmed. For Ruud's reference matching,
+a plain measurement does it better and for free: optical flow for camera moves, a colour histogram
+for looks. Embeddings stay a candidate for one thing only: searching a library of past videos by
+what is in them.
 </div>
+
+<div class="page-break"></div>
 
 ## Step 8: the comparison with Gemini
 
@@ -230,8 +282,11 @@ the right frame). Gemini is about half the price and needs no local tools, but i
 timeline cannot be cut on directly.
 </div>
 
-**Reality check on real labelled videos** (answers from the datasets, not from us; 2 clips each, too
-few for a verdict):
+<div class="page-break"></div>
+
+### Reality check on real labelled videos
+
+The answers come from the datasets' own labels, not from us. 2 clips each: a reality check, too few for a verdict.
 
 | Clip | Answer key | Ours | Gemini |
 |---|---|---|---|
