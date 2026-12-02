@@ -58,34 +58,69 @@ only show big, steady differences.
 
 ## What is measured
 
-**Part 1: Measure (local tools, no cost).**
+Each part asks one plain question. Every score is a number from 0 (all wrong) to 1 (all right),
+computed per clip.
 
-| What | Number | Right when |
-|---|---|---|
-| Cuts | F1 at 2 frames (the deciding number) | a found cut is within 2 frames of a real one |
-| Short shots | shots under 1 s that were seen at all | at least one looked-at frame falls inside |
-| Speech | word error rate (WER); share of word starts on time | words match ("7" = "seven", UK = US spelling); start within 3-5 frames |
-| Invented words | words found where nothing is said that match no real word | at most 1 per minute |
-| Silences, effects, beats | found, and start/end on time | within 5-10 frames |
+### Part 1: did the tools find things at the right moment?
 
-**Part 2: Describe (Claude).** The deciding number is **D per clip**: the mean of the parts the clip
-has truth for. Each part is a check by code on Claude's fixed form:
+**Example.** A test clip has a real cut at frame 50 (2.00 s).
 
-| Check | Right when |
+| The tool reports | Counts as |
 |---|---|
-| Framing | the shot type matches the camera (close-up camera → close-up or medium; room camera → wide) |
-| Speaker | "on-screen person", "voiceover" or "nobody" matches how the clip was built |
-| Text on screen | the burned-in text appears in that shot's answer |
-| Content | e.g. a title card with 3 red squares → "red" and "three"; the bike take → "bike"; the voiceover's name in the transcript |
+| a cut at frame 50, 51 or 52 | **right** (within 2 frames = 0.08 s) |
+| a cut at frame 60 | **late**: found, but not right |
+| nothing near frame 50 | **missed** |
+| a cut where there is none | **false cut** |
 
-A shot Claude fails on scores zero. It is never left out, so failing never helps.
+**The deciding score is F1:** one number that drops for both misses and false cuts. Example: 10 real
+cuts; the tool reports 10, of which 9 are right and 1 is false; F1 = 0.9.
 
-**Part 3: Our analyser vs Gemini (next).** Four criteria from the research, each with its own
-verdict: **completeness** (how much of what is in the clip was found), **temporal accuracy** (how
-much of it is on time), **editing usefulness** (code asks five editing questions, such as "on which
-frame does word X start?"), **understanding** (the content checks), plus cost and time. A point
-system shows *where* they differ: +1 for each real event only one system found, −1 for each thing
-a system made up. Same matching, same tolerance for both.
+The other tools only have to pass a mark (they are not compared with each other):
+
+| Tool checks | Right when | Pass mark |
+|---|---|---|
+| Words heard | the words match ("7" and "seven" count as the same) | at most 5 wrong in 100 (clear voice); 30 in 100 (real meeting) |
+| Word timing | a word that starts at frame 100 is found starting within a few frames of it | most words |
+| Invented words | nothing is heard where nobody speaks | at most 1 per minute |
+| Silences, sound effects, beats | each is found near the frame where it was placed | 90%, 70%, 90% |
+
+### Part 2: did Claude describe each shot correctly?
+
+Claude fills in a short form for every shot. Code compares the form with what was built into the clip.
+
+**Example.** A shot is a title card with 3 red squares and the text "NEXT STOP", while a voiceover says
+"Hi, I'm Sofia".
+
+| Claude's form says | What code checks | Right? |
+|---|---|---|
+| subjects: "three red squares on a dark background" | the word "red" and the word "three" (or "3") | ✓ |
+| text on screen: "NEXT STOP" | the burned-in text, word for word | ✓ |
+| speaker: "voiceover" | the clip was built with a voiceover here | ✓ |
+| (transcript and summary) | the name "Sofia" (or "Sophia") appears | ✓ |
+
+Other checks: **framing** (a close-up camera must be called "close-up" or "medium", the room camera
+"wide") and **content** on action shots (the bike footage must be described with "bike", "biker"…).
+
+**The deciding score is D**, the average of the clip's four sub-scores: the share of shots with the
+right framing, the share with the right speaker, the share of texts found, and the share of content
+checks passed (only the ones the clip has). Example: speaker right on 20 of 21 shots (0.95), 2 of 2
+texts (1.0), 3 of 3 content checks (1.0): D = (0.95 + 1.0 + 1.0) / 3 = 0.98. A shot Claude failed
+counts as wrong on all its checks.
+
+### Part 3 (next): our analyser or Gemini?
+
+Both outputs are scored by the same code, against the same answers, on four questions from the
+research:
+
+| Criterion | The plain question | Example |
+|---|---|---|
+| Completeness | how much of what is in the clip was found? | 18 of the 20 cuts, words and texts → 0.9 |
+| Temporal accuracy | of what was found, how much is at the right moment? | 15 of those 18 within the tolerance → 0.83 |
+| Editing usefulness | could an editor work from it? Code asks five editing questions | "on which frame does the word 'harbour' start?" is answered within 5 frames |
+| Understanding | did it get what is in the clip? | the content checks of Part 2 |
+
+Plus cost and time. A **point system** shows where they differ: +1 to a system for every real thing
+only it found, −1 for everything it made up. It explains the verdict; the clip-by-clip rule decides it.
 
 ## The test clips
 
