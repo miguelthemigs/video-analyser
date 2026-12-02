@@ -1,7 +1,7 @@
 """The LangGraph pipeline.
 
-START → prepare → (ffmpeg | speech | sounds | beats, at the same time) → merge → frames
-      → describe_shot × N (B, in parallel)  or  describe_all (A) → summary → end → END
+START → prepare → (cuts | ffmpeg | speech | sounds | beats, at the same time) → merge → frames
+      → describe_all (A, default)  or  describe_shot × N (B, in parallel) → summary → end → END
 Without Claude (measure only) merge goes straight to end.
 """
 
@@ -26,6 +26,7 @@ class State(TypedDict, total=False):
     settings: dict
     describe: bool
     video: dict
+    cuts: list
     ffmpeg: dict
     words: list
     sounds: list
@@ -44,7 +45,10 @@ def _real(name: str) -> Callable:
     def call(*a, **k):
         from analyser.steps import (beats, describe_all, describe_shot, ffmpeg_measure, frames,
                                     merge, prepare, sounds, speech, summary)
-        fn = {"prepare": prepare.prepare, "ffmpeg": ffmpeg_measure.measure_ffmpeg,
+        from analyser.steps import cuts as cuts_step
+        fn = {"prepare": prepare.prepare, "cuts": lambda rd, info: cuts_step.transnet_cuts(
+                  rd / "video.mp4", info),
+              "ffmpeg": ffmpeg_measure.measure_ffmpeg,
               "speech": speech.transcribe, "sounds": sounds.tag_sounds, "beats": beats.find_beats,
               "merge": merge.merge, "frames": frames.pick_frames,
               "describe_shot": describe_shot.describe_shot,
@@ -57,6 +61,7 @@ def _real(name: str) -> Callable:
 class Steps:
     """One callable per node, defaulting to the real ones, so tests can pass fast fakes."""
     prepare: Callable = field(default_factory=lambda: _real("prepare"))
+    cuts: Callable | None = field(default_factory=lambda: _real("cuts"))  # None: use scdet's cuts
     ffmpeg: Callable = field(default_factory=lambda: _real("ffmpeg"))
     speech: Callable = field(default_factory=lambda: _real("speech"))
     sounds: Callable = field(default_factory=lambda: _real("sounds"))
@@ -96,6 +101,9 @@ def build_graph(steps: Steps | None = None, claude: Any = None):
     def prepare(st):
         return {"video": s.prepare(Path(st["source"]), rd(st)).model_dump()}
 
+    def cuts(st):
+        return {"cuts": list(s.cuts(rd(st), info(st))) if s.cuts else None}
+
     def ffmpeg(st):
         return {"ffmpeg": s.ffmpeg(rd(st), info(st)).model_dump()}
 
@@ -109,7 +117,10 @@ def build_graph(steps: Steps | None = None, claude: Any = None):
         return {"beats": s.beats(rd(st), info(st)).model_dump()}
 
     def merge(st):
-        m = s.merge(info(st), FfmpegResult(**st["ffmpeg"]), [Word(**w) for w in st["words"]],
+        ff = FfmpegResult(**st["ffmpeg"])
+        if st.get("cuts") is not None:  # TransNetV2's cuts are the shot borders; scdet's stay logged
+            ff = ff.model_copy(update={"cuts": st["cuts"]})
+        m = s.merge(info(st), ff, [Word(**w) for w in st["words"]],
                     [SoundTag(**t) for t in st["sounds"]], BeatsResult(**st["beats"]))
         return {"merged": m.model_dump()}
 
@@ -150,6 +161,8 @@ def build_graph(steps: Steps | None = None, claude: Any = None):
 
     g = StateGraph(State)
     g.add_node("prepare", saved_step("prepare", prepare))
+    g.add_node("cuts", saved_step("cuts", cuts, "cuts",
+                                  lambda o: f"{len(o['cuts'] or [])} cuts (TransNetV2)"))
     g.add_node("ffmpeg", saved_step("ffmpeg", ffmpeg, "ffmpeg",
                                     lambda o: f"{len(o['ffmpeg']['cuts'])} cuts"))
     g.add_node("speech", saved_step("speech", speech, "words", lambda o: f"{len(o['words'])} words"))
@@ -167,9 +180,9 @@ def build_graph(steps: Steps | None = None, claude: Any = None):
     g.add_node("summary", saved_step("summary", summary, note=lambda o: o["summary_status"]))
     g.add_node("end", saved_step("end", end))
     g.add_edge(START, "prepare")
-    for tool in ("ffmpeg", "speech", "sounds", "beats"):
+    for tool in ("cuts", "ffmpeg", "speech", "sounds", "beats"):
         g.add_edge("prepare", tool)
-    g.add_edge(["ffmpeg", "speech", "sounds", "beats"], "merge")
+    g.add_edge(["cuts", "ffmpeg", "speech", "sounds", "beats"], "merge")
     g.add_conditional_edges("merge", after_merge, ["frames", "end"])
     g.add_conditional_edges("frames", route_describe, ["describe_shot", "describe_all"])
     g.add_edge("describe_shot", "summary")

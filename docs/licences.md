@@ -12,6 +12,7 @@ metadata and the model cards; "to verify" marks what was not read at the source.
 | Parakeet TDT 0.6B v3 (`mlx-community/parakeet-tdt-0.6b-v3`) | v3 | – | CC BY 4.0 (NVIDIA model card) | https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3 |
 | panns-inference | 0.1.1 | MIT | – | https://github.com/qiuqiangkong/panns_inference |
 | PANNs `Cnn14_DecisionLevelMax` checkpoint | mAP 0.385 | – | CC BY 4.0 (Zenodo record 3987831, to verify) | https://zenodo.org/record/3987831 |
+| transnetv2-pytorch (TransNetV2, weights in the package) | 1.0.5 | MIT | MIT (TransNetV2, Souček & Lokoč) | https://github.com/allenday/transnetv2_pytorch |
 | librosa | 1.0.1 | ISC | – | https://librosa.org |
 | SigLIP 2 (`google/siglip2-base-patch16-224`) | – | – | Apache-2.0 (model card) | https://huggingface.co/google/siglip2-base-patch16-224 |
 | transformers | 5.25.0 | Apache-2.0 | – | https://github.com/huggingface/transformers |

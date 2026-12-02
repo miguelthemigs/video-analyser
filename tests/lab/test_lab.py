@@ -95,7 +95,7 @@ def test_v2_an_early_real_word_is_not_invented():
 
 def test_transnet_predictions_to_cuts():
     import numpy as np
-    from analyser.lab.transnet import predictions_to_cuts
+    from analyser.steps.cuts import predictions_to_cuts
     pred = np.zeros(100)
     pred[36] = 0.9          # a hard cut: the new shot starts at 37
     pred[86:96] = 0.8       # a dissolve: the new shot starts after it

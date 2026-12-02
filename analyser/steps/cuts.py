@@ -1,4 +1,5 @@
-"""TransNetV2 (the research's fallback for gradual transitions): cuts from a learned model.
+"""cuts: TransNetV2 finds the shot borders (hard cuts and gradual transitions), on the Mac.
+Chosen over ffmpeg scdet on 2 Dec 2026: clearly better on 26 test clips (see docs/reports).
 transnetv2-pytorch 1.0.5 (MIT), weights shipped with the package. Default threshold 0.5, untuned."""
 
 from functools import lru_cache

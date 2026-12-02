@@ -22,7 +22,7 @@ def fake_steps(sleep=0.0, cuts=(50, 100), **over):
               speech=slow([]), sounds=slow([]), beats=slow(BeatsResult()),
               frames=lambda d, i, m, rule: [sh.model_copy(update={"frames": [sh.start_frame]})
                                             for sh in m.shots],
-              describe_shot=None)
+              describe_shot=None, cuts=None)
     for k, v in over.items():
         setattr(s, k, v)
     if s.describe_shot is None:
@@ -48,7 +48,7 @@ def test_four_tools_run_at_the_same_time(tmp_path):
 
 def test_every_step_is_saved(tmp_path):
     run(tmp_path / "x.mp4", tmp_path, RunSettings(), steps=fake_steps(), describe=False)
-    for name in ["ffmpeg", "speech", "sounds", "beats", "merged", "timeline", "run"]:
+    for name in ["cuts", "ffmpeg", "speech", "sounds", "beats", "merged", "timeline", "run"]:
         assert (tmp_path / f"{name}.json").exists(), name
 
 
