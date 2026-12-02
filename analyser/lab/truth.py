@@ -47,7 +47,7 @@ class TruthShot(BaseModel):
 
 class Truth(BaseModel):
     clip: str
-    kind: Literal["podcast", "action", "animation", "synthetic"]
+    kind: Literal["podcast", "action", "animation", "synthetic", "real"]
     source: str  # "construction" or "dataset:<name>"
     frames: int
     fps_num: int
@@ -86,3 +86,8 @@ def truth_hash(paths: list[Path]) -> str:
         h.update(Path(p).name.encode())
         h.update(json.dumps(json.loads(Path(p).read_text()), sort_keys=True).encode())
     return h.hexdigest()[:16]
+
+
+def write_truth_file(truth: Truth, out_dir: Path) -> None:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (Path(out_dir) / f"{truth.clip}.json").write_text(truth.model_dump_json(indent=1))

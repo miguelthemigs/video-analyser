@@ -217,3 +217,11 @@ found, −1 per invented cut.
 | Cost | Gemini cheaper per clip |
 | Real Planet Earth cuts | TransNetV2 ≥ 9 / 10; Gemini 2-5 / 10 |
 | Perception Test false cuts | ours 0-1 in total; Gemini may invent a few |
+
+### Change before any Part 3 run: fewer real clips (owner, 2 Dec)
+
+The owner's call: the real clips are the same style, so 2 of each are enough. Real clips:
+`pe-01-60000`, `pe-02-20000` (Planet Earth, 4 cuts each) and `pt-9253`, `pt-8241` (Perception Test,
+the two with sound labels). They are a **reality check, reported clip by clip; they do not decide a
+verdict** (4 clips cannot pass the 5-win line). Verdicts come from the 18 built clips. Budget cap
+lowered to **$8: Claude at most $3, Gemini at most $5**.
