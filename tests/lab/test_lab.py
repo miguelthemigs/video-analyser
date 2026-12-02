@@ -1,6 +1,5 @@
 import pytest
 
-from analyser.forms import VideoInfo
 from analyser.lab.decide import decide, sign_p, wins_needed
 from analyser.lab.one_fps import one_fps_cuts, unseen_shots
 from analyser.lab.score import align_words, match_points, score_events, score_ranges, score_words

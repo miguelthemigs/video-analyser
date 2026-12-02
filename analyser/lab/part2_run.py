@@ -4,7 +4,6 @@ import json
 import sys
 from pathlib import Path
 
-from analyser.lab.decide import DELTA, decide
 from analyser.lab.part2 import OverBudget, run_variant, spent
 
 TESTSET, RUNS, BUDGET = Path("clips/testset"), Path("runs/part2"), 14.5
