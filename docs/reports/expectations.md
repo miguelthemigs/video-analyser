@@ -103,3 +103,12 @@ set alone is reported too.
 **How I will decide as the owner.** I follow the rule. If the rule picks the cheaper option only
 because too few clips differ, but every clip that differs favours the other option, I will say so
 and still take the rule's answer unless that option breaks a guard rail.
+
+### Addendum: A with Sonnet (committed before its runs)
+
+On 18 clips the rule picked A over B and Sonnet over Opus, each against the B + Opus baseline. The
+grading order (§5.1) says each step builds on the winner before it, so the last check is **A + Opus
+vs A + Sonnet**. It runs on the 9 first-run clips first (that is where A and Sonnet differed), then
+the 9 hard clips, inside the $1.34 left; the runner stops at the budget. Same rule. Expected: no
+clear difference; Sonnet wins on price; if A + Sonnet breaks a guard rail or loses clearly, the
+setting stays A + Opus.

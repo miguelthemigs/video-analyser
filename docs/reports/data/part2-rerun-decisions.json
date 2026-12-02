@@ -1,0 +1,518 @@
+{
+ "pooled_18": {
+  "A_vs_B": {
+   "x": "B (one call per shot)",
+   "y": "A (one call)",
+   "metric": "description score D",
+   "delta": 0.05,
+   "clips": 18,
+   "wins_x": 3,
+   "wins_y": 0,
+   "ties": 15,
+   "needed": null,
+   "mean_d": 0.021,
+   "ci95": [
+    0.0011,
+    0.0451
+   ],
+   "clearly_better": null,
+   "cost_x": 0.20905,
+   "cost_y": 0.14464,
+   "time_x": 13.45,
+   "time_y": 20.88,
+   "winner": "A (one call)",
+   "reason": "no clear difference (only 3 clips differ by \u03b4; at least 5 are needed); the tie goes to the cheaper option",
+   "guard_x": [],
+   "guard_y": [],
+   "per_clip": [
+    {
+     "clip": "action-00",
+     "x": 0.9524,
+     "y": 0.9524,
+     "d": 0.0
+    },
+    {
+     "clip": "action-01",
+     "x": 0.9848,
+     "y": 0.9848,
+     "d": 0.0
+    },
+    {
+     "clip": "action-02",
+     "x": 0.9683,
+     "y": 0.9841,
+     "d": -0.0158
+    },
+    {
+     "clip": "action-10",
+     "x": 1.0,
+     "y": 1.0,
+     "d": 0.0
+    },
+    {
+     "clip": "action-11",
+     "x": 1.0,
+     "y": 1.0,
+     "d": 0.0
+    },
+    {
+     "clip": "action-12",
+     "x": 0.9722,
+     "y": 0.9526,
+     "d": 0.0196
+    },
+    {
+     "clip": "animation-00",
+     "x": 0.9744,
+     "y": 0.9744,
+     "d": 0.0
+    },
+    {
+     "clip": "animation-01",
+     "x": 1.0,
+     "y": 1.0,
+     "d": 0.0
+    },
+    {
+     "clip": "animation-02",
+     "x": 1.0,
+     "y": 1.0,
+     "d": 0.0
+    },
+    {
+     "clip": "animation-10",
+     "x": 0.963,
+     "y": 0.963,
+     "d": 0.0
+    },
+    {
+     "clip": "animation-11",
+     "x": 0.9697,
+     "y": 0.9697,
+     "d": 0.0
+    },
+    {
+     "clip": "animation-12",
+     "x": 1.0,
+     "y": 1.0,
+     "d": 0.0
+    },
+    {
+     "clip": "podcast-00",
+     "x": 1.0,
+     "y": 0.85,
+     "d": 0.15
+    },
+    {
+     "clip": "podcast-01",
+     "x": 1.0,
+     "y": 0.9,
+     "d": 0.1
+    },
+    {
+     "clip": "podcast-02",
+     "x": 1.0,
+     "y": 0.875,
+     "d": 0.125
+    },
+    {
+     "clip": "podcast-10",
+     "x": 1.0,
+     "y": 1.0,
+     "d": 0.0
+    },
+    {
+     "clip": "podcast-11",
+     "x": 1.0,
+     "y": 1.0,
+     "d": 0.0
+    },
+    {
+     "clip": "podcast-12",
+     "x": 1.0,
+     "y": 1.0,
+     "d": 0.0
+    }
+   ],
+   "failed_x": 0,
+   "failed_y": 0,
+   "shots_x": 218,
+   "shots_y": 218,
+   "no_frame_x": 0,
+   "no_frame_y": 0,
+   "images_x": 348,
+   "images_y": 348,
+   "cost_total_x": 3.839,
+   "cost_total_y": 2.557,
+   "speaker_x": "187/197",
+   "framing_x": "31/31",
+   "text_x": "47/47",
+   "probes_x": "96/96",
+   "thinning_action_x": 0.048,
+   "speaker_y": "181/197",
+   "framing_y": "31/31",
+   "text_y": "47/47",
+   "probes_y": "95/96",
+   "thinning_action_y": 0.048
+  },
+  "sonnet_vs_opus": {
+   "x": "Opus",
+   "y": "Sonnet",
+   "metric": "description score D",
+   "delta": 0.05,
+   "clips": 18,
+   "wins_x": 4,
+   "wins_y": 0,
+   "ties": 14,
+   "needed": null,
+   "mean_d": 0.0303,
+   "ci95": [
+    0.0066,
+    0.0587
+   ],
+   "clearly_better": null,
+   "cost_x": 0.20905,
+   "cost_y": 0.1178,
+   "time_x": 13.45,
+   "time_y": 11.56,
+   "winner": "Sonnet",
+   "reason": "no clear difference (only 4 clips differ by \u03b4; at least 5 are needed); the tie goes to the cheaper option",
+   "guard_x": [],
+   "guard_y": [],
+   "per_clip": [
+    {
+     "clip": "action-00",
+     "x": 0.9524,
+     "y": 0.7857,
+     "d": 0.1667
+    },
+    {
+     "clip": "action-01",
+     "x": 0.9848,
+     "y": 0.9848,
+     "d": 0.0
+    },
+    {
+     "clip": "action-02",
+     "x": 0.9683,
+     "y": 0.9841,
+     "d": -0.0158
+    },
+    {
+     "clip": "action-10",
+     "x": 1.0,
+     "y": 1.0,
+     "d": 0.0
+    },
+    {
+     "clip": "action-11",
+     "x": 1.0,
+     "y": 1.0,
+     "d": 0.0
+    },
+    {
+     "clip": "action-12",
+     "x": 0.9722,
+     "y": 0.9526,
+     "d": 0.0196
+    },
+    {
+     "clip": "animation-00",
+     "x": 0.9744,
+     "y": 0.9744,
+     "d": 0.0
+    },
+    {
+     "clip": "animation-01",
+     "x": 1.0,
+     "y": 1.0,
+     "d": 0.0
+    },
+    {
+     "clip": "animation-02",
+     "x": 1.0,
+     "y": 1.0,
+     "d": 0.0
+    },
+    {
+     "clip": "animation-10",
+     "x": 0.963,
+     "y": 0.963,
+     "d": 0.0
+    },
+    {
+     "clip": "animation-11",
+     "x": 0.9697,
+     "y": 0.9697,
+     "d": 0.0
+    },
+    {
+     "clip": "animation-12",
+     "x": 1.0,
+     "y": 1.0,
+     "d": 0.0
+    },
+    {
+     "clip": "podcast-00",
+     "x": 1.0,
+     "y": 0.85,
+     "d": 0.15
+    },
+    {
+     "clip": "podcast-01",
+     "x": 1.0,
+     "y": 0.9,
+     "d": 0.1
+    },
+    {
+     "clip": "podcast-02",
+     "x": 1.0,
+     "y": 0.875,
+     "d": 0.125
+    },
+    {
+     "clip": "podcast-10",
+     "x": 1.0,
+     "y": 1.0,
+     "d": 0.0
+    },
+    {
+     "clip": "podcast-11",
+     "x": 1.0,
+     "y": 1.0,
+     "d": 0.0
+    },
+    {
+     "clip": "podcast-12",
+     "x": 1.0,
+     "y": 1.0,
+     "d": 0.0
+    }
+   ],
+   "failed_x": 0,
+   "failed_y": 0,
+   "shots_x": 218,
+   "shots_y": 218,
+   "no_frame_x": 0,
+   "no_frame_y": 0,
+   "images_x": 348,
+   "images_y": 348,
+   "cost_total_x": 3.839,
+   "cost_total_y": 2.105,
+   "speaker_x": "187/197",
+   "framing_x": "31/31",
+   "text_x": "47/47",
+   "probes_x": "96/96",
+   "thinning_action_x": 0.048,
+   "speaker_y": "181/197",
+   "framing_y": "31/31",
+   "text_y": "46/47",
+   "probes_y": "95/96",
+   "thinning_action_y": 0.048
+  }
+ },
+ "hard_9": {
+  "A_vs_B": {
+   "x": "B (one call per shot)",
+   "y": "A (one call)",
+   "metric": "description score D",
+   "delta": 0.05,
+   "clips": 9,
+   "wins_x": 0,
+   "wins_y": 0,
+   "ties": 9,
+   "needed": null,
+   "mean_d": 0.0022,
+   "ci95": [
+    0.0,
+    0.0065
+   ],
+   "clearly_better": null,
+   "cost_x": 0.18151,
+   "cost_y": 0.1228,
+   "time_x": 13.28,
+   "time_y": 19.18,
+   "winner": "A (one call)",
+   "reason": "no clear difference (only 0 clips differ by \u03b4; at least 5 are needed); the tie goes to the cheaper option",
+   "guard_x": [],
+   "guard_y": [],
+   "per_clip": [
+    {
+     "clip": "action-10",
+     "x": 1.0,
+     "y": 1.0,
+     "d": 0.0
+    },
+    {
+     "clip": "action-11",
+     "x": 1.0,
+     "y": 1.0,
+     "d": 0.0
+    },
+    {
+     "clip": "action-12",
+     "x": 0.9722,
+     "y": 0.9526,
+     "d": 0.0196
+    },
+    {
+     "clip": "animation-10",
+     "x": 0.963,
+     "y": 0.963,
+     "d": 0.0
+    },
+    {
+     "clip": "animation-11",
+     "x": 0.9697,
+     "y": 0.9697,
+     "d": 0.0
+    },
+    {
+     "clip": "animation-12",
+     "x": 1.0,
+     "y": 1.0,
+     "d": 0.0
+    },
+    {
+     "clip": "podcast-10",
+     "x": 1.0,
+     "y": 1.0,
+     "d": 0.0
+    },
+    {
+     "clip": "podcast-11",
+     "x": 1.0,
+     "y": 1.0,
+     "d": 0.0
+    },
+    {
+     "clip": "podcast-12",
+     "x": 1.0,
+     "y": 1.0,
+     "d": 0.0
+    }
+   ],
+   "failed_x": 0,
+   "failed_y": 0,
+   "shots_x": 97,
+   "shots_y": 97,
+   "no_frame_x": 0,
+   "no_frame_y": 0,
+   "images_x": 147,
+   "images_y": 147,
+   "cost_total_x": 1.675,
+   "cost_total_y": 1.122,
+   "speaker_x": "78/81",
+   "framing_x": "15/15",
+   "text_x": "32/32",
+   "probes_x": "75/75",
+   "thinning_action_x": 0.0,
+   "speaker_y": "78/81",
+   "framing_y": "15/15",
+   "text_y": "32/32",
+   "probes_y": "74/75",
+   "thinning_action_y": 0.0
+  },
+  "sonnet_vs_opus": {
+   "x": "Opus",
+   "y": "Sonnet",
+   "metric": "description score D",
+   "delta": 0.05,
+   "clips": 9,
+   "wins_x": 0,
+   "wins_y": 0,
+   "ties": 9,
+   "needed": null,
+   "mean_d": 0.0022,
+   "ci95": [
+    0.0,
+    0.0065
+   ],
+   "clearly_better": null,
+   "cost_x": 0.18151,
+   "cost_y": 0.10032,
+   "time_x": 13.28,
+   "time_y": 11.01,
+   "winner": "Sonnet",
+   "reason": "no clear difference (only 0 clips differ by \u03b4; at least 5 are needed); the tie goes to the cheaper option",
+   "guard_x": [],
+   "guard_y": [],
+   "per_clip": [
+    {
+     "clip": "action-10",
+     "x": 1.0,
+     "y": 1.0,
+     "d": 0.0
+    },
+    {
+     "clip": "action-11",
+     "x": 1.0,
+     "y": 1.0,
+     "d": 0.0
+    },
+    {
+     "clip": "action-12",
+     "x": 0.9722,
+     "y": 0.9526,
+     "d": 0.0196
+    },
+    {
+     "clip": "animation-10",
+     "x": 0.963,
+     "y": 0.963,
+     "d": 0.0
+    },
+    {
+     "clip": "animation-11",
+     "x": 0.9697,
+     "y": 0.9697,
+     "d": 0.0
+    },
+    {
+     "clip": "animation-12",
+     "x": 1.0,
+     "y": 1.0,
+     "d": 0.0
+    },
+    {
+     "clip": "podcast-10",
+     "x": 1.0,
+     "y": 1.0,
+     "d": 0.0
+    },
+    {
+     "clip": "podcast-11",
+     "x": 1.0,
+     "y": 1.0,
+     "d": 0.0
+    },
+    {
+     "clip": "podcast-12",
+     "x": 1.0,
+     "y": 1.0,
+     "d": 0.0
+    }
+   ],
+   "failed_x": 0,
+   "failed_y": 0,
+   "shots_x": 97,
+   "shots_y": 97,
+   "no_frame_x": 0,
+   "no_frame_y": 0,
+   "images_x": 147,
+   "images_y": 147,
+   "cost_total_x": 1.675,
+   "cost_total_y": 0.928,
+   "speaker_x": "78/81",
+   "framing_x": "15/15",
+   "text_x": "32/32",
+   "probes_x": "75/75",
+   "thinning_action_x": 0.0,
+   "speaker_y": "78/81",
+   "framing_y": "15/15",
+   "text_y": "32/32",
+   "probes_y": "74/75",
+   "thinning_action_y": 0.0
+  }
+ }
+}

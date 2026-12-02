@@ -18,6 +18,7 @@ VARIANTS = {
     "B-1fps": RunSettings(frame_rule="one-per-second"),
     "B-every": RunSettings(frame_rule="every-frame"),
     "B-sonnet": RunSettings(shot_model=SONNET),
+    "A-sonnet": RunSettings(arch="a", shot_model=SONNET),
 }
 
 
