@@ -1,0 +1,1251 @@
+[
+ {
+  "clip": "action-00",
+  "kind": "action",
+  "words_v1": {
+   "truth": 9,
+   "found": 9,
+   "wer": 0.1111,
+   "recall": 0.8889,
+   "timed": 8,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.75,
+   "invented": 1,
+   "invented_per_min": 3.71,
+   "scorer": 1
+  },
+  "words_v2": {
+   "truth": 9,
+   "found": 9,
+   "wer": 0.1111,
+   "recall": 0.8889,
+   "timed": 8,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.75,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  },
+  "effects_v2": {
+   "kind": "effect",
+   "truth": 2,
+   "found": 1,
+   "found_overlap": 1,
+   "start_within_t": 1,
+   "end_within_t": 1,
+   "recall_w": 0.5
+  },
+  "effect_tags_v2": [
+   [
+    "Static",
+    368,
+    384
+   ]
+  ],
+  "words_v2_merge2": {
+   "truth": 9,
+   "found": 9,
+   "wer": 0.1111,
+   "recall": 0.8889,
+   "timed": 8,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.75,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  }
+ },
+ {
+  "clip": "action-01",
+  "kind": "action",
+  "words_v1": {
+   "truth": 8,
+   "found": 8,
+   "wer": 0.0,
+   "recall": 1.0,
+   "timed": 8,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.75,
+   "invented": 1,
+   "invented_per_min": 3.57,
+   "scorer": 1
+  },
+  "words_v2": {
+   "truth": 8,
+   "found": 8,
+   "wer": 0.0,
+   "recall": 1.0,
+   "timed": 8,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.75,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  },
+  "effects_v2": {
+   "kind": "effect",
+   "truth": 2,
+   "found": 0,
+   "found_overlap": 0,
+   "start_within_t": 0,
+   "end_within_t": 0,
+   "recall_w": 0.0
+  },
+  "effect_tags_v2": [],
+  "words_v2_merge2": {
+   "truth": 8,
+   "found": 8,
+   "wer": 0.0,
+   "recall": 1.0,
+   "timed": 8,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.75,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  }
+ },
+ {
+  "clip": "action-02",
+  "kind": "action",
+  "words_v1": {
+   "truth": 9,
+   "found": 8,
+   "wer": 0.1111,
+   "recall": 0.8889,
+   "timed": 8,
+   "median_start_err": 3.0,
+   "share_start_within_t": 0.625,
+   "invented": 1,
+   "invented_per_min": 3.64,
+   "scorer": 1
+  },
+  "words_v2": {
+   "truth": 9,
+   "found": 8,
+   "wer": 0.1111,
+   "recall": 0.8889,
+   "timed": 8,
+   "median_start_err": 3.0,
+   "share_start_within_t": 0.625,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  },
+  "effects_v2": {
+   "kind": "effect",
+   "truth": 2,
+   "found": 2,
+   "found_overlap": 1,
+   "start_within_t": 1,
+   "end_within_t": 1,
+   "recall_w": 0.5
+  },
+  "effect_tags_v2": [
+   [
+    "Telephone dialing, DTMF",
+    160,
+    184
+   ],
+   [
+    "Telephone",
+    168,
+    176
+   ]
+  ],
+  "words_v2_merge2": {
+   "truth": 9,
+   "found": 8,
+   "wer": 0.1111,
+   "recall": 0.8889,
+   "timed": 8,
+   "median_start_err": 3.0,
+   "share_start_within_t": 0.625,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  }
+ },
+ {
+  "clip": "action-03",
+  "kind": "action",
+  "words_v1": {
+   "truth": 8,
+   "found": 8,
+   "wer": 0.0,
+   "recall": 1.0,
+   "timed": 8,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.75,
+   "invented": 1,
+   "invented_per_min": 3.52,
+   "scorer": 1
+  },
+  "words_v2": {
+   "truth": 8,
+   "found": 8,
+   "wer": 0.0,
+   "recall": 1.0,
+   "timed": 8,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.75,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  },
+  "effects_v2": {
+   "kind": "effect",
+   "truth": 2,
+   "found": 1,
+   "found_overlap": 1,
+   "start_within_t": 1,
+   "end_within_t": 1,
+   "recall_w": 0.5
+  },
+  "effect_tags_v2": [
+   [
+    "Static",
+    360,
+    376
+   ]
+  ],
+  "words_v2_merge2": {
+   "truth": 8,
+   "found": 8,
+   "wer": 0.0,
+   "recall": 1.0,
+   "timed": 8,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.75,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  }
+ },
+ {
+  "clip": "action-04",
+  "kind": "action",
+  "words_v1": {
+   "truth": 9,
+   "found": 9,
+   "wer": 0.1111,
+   "recall": 0.8889,
+   "timed": 8,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.75,
+   "invented": 1,
+   "invented_per_min": 3.73,
+   "scorer": 1
+  },
+  "words_v2": {
+   "truth": 9,
+   "found": 9,
+   "wer": 0.1111,
+   "recall": 0.8889,
+   "timed": 8,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.75,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  },
+  "effects_v2": {
+   "kind": "effect",
+   "truth": 2,
+   "found": 2,
+   "found_overlap": 1,
+   "start_within_t": 1,
+   "end_within_t": 1,
+   "recall_w": 0.5
+  },
+  "effect_tags_v2": [
+   [
+    "Telephone dialing, DTMF",
+    40,
+    72
+   ],
+   [
+    "Telephone",
+    48,
+    64
+   ]
+  ],
+  "words_v2_merge2": {
+   "truth": 9,
+   "found": 9,
+   "wer": 0.1111,
+   "recall": 0.8889,
+   "timed": 8,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.75,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  }
+ },
+ {
+  "clip": "action-05",
+  "kind": "action",
+  "words_v1": {
+   "truth": 9,
+   "found": 9,
+   "wer": 0.0,
+   "recall": 1.0,
+   "timed": 9,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.6667,
+   "invented": 1,
+   "invented_per_min": 3.81,
+   "scorer": 1
+  },
+  "words_v2": {
+   "truth": 9,
+   "found": 9,
+   "wer": 0.0,
+   "recall": 1.0,
+   "timed": 9,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.6667,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  },
+  "effects_v2": {
+   "kind": "effect",
+   "truth": 2,
+   "found": 2,
+   "found_overlap": 1,
+   "start_within_t": 1,
+   "end_within_t": 1,
+   "recall_w": 0.5
+  },
+  "effect_tags_v2": [
+   [
+    "Telephone dialing, DTMF",
+    376,
+    408
+   ],
+   [
+    "Telephone",
+    384,
+    408
+   ]
+  ],
+  "words_v2_merge2": {
+   "truth": 9,
+   "found": 9,
+   "wer": 0.0,
+   "recall": 1.0,
+   "timed": 9,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.6667,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  }
+ },
+ {
+  "clip": "action-06",
+  "kind": "action",
+  "words_v1": {
+   "truth": 8,
+   "found": 8,
+   "wer": 0.125,
+   "recall": 0.875,
+   "timed": 7,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.7143,
+   "invented": 1,
+   "invented_per_min": 3.61,
+   "scorer": 1
+  },
+  "words_v2": {
+   "truth": 8,
+   "found": 8,
+   "wer": 0.125,
+   "recall": 0.875,
+   "timed": 7,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.7143,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  },
+  "effects_v2": {
+   "kind": "effect",
+   "truth": 1,
+   "found": 2,
+   "found_overlap": 1,
+   "start_within_t": 1,
+   "end_within_t": 1,
+   "recall_w": 1.0
+  },
+  "effect_tags_v2": [
+   [
+    "Telephone dialing, DTMF",
+    24,
+    56
+   ],
+   [
+    "Telephone",
+    32,
+    48
+   ]
+  ],
+  "words_v2_merge2": {
+   "truth": 8,
+   "found": 8,
+   "wer": 0.125,
+   "recall": 0.875,
+   "timed": 7,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.7143,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  }
+ },
+ {
+  "clip": "action-07",
+  "kind": "action",
+  "words_v1": {
+   "truth": 9,
+   "found": 9,
+   "wer": 0.1111,
+   "recall": 0.8889,
+   "timed": 8,
+   "median_start_err": 3.0,
+   "share_start_within_t": 0.75,
+   "invented": 1,
+   "invented_per_min": 3.82,
+   "scorer": 1
+  },
+  "words_v2": {
+   "truth": 9,
+   "found": 9,
+   "wer": 0.0,
+   "recall": 1.0,
+   "timed": 9,
+   "median_start_err": 1.0,
+   "share_start_within_t": 0.7778,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  },
+  "effects_v2": {
+   "kind": "effect",
+   "truth": 2,
+   "found": 3,
+   "found_overlap": 1,
+   "start_within_t": 1,
+   "end_within_t": 1,
+   "recall_w": 0.5
+  },
+  "effect_tags_v2": [
+   [
+    "Dial tone",
+    376,
+    384
+   ],
+   [
+    "Sidetone",
+    376,
+    384
+   ],
+   [
+    "Telephone dialing, DTMF",
+    384,
+    400
+   ]
+  ],
+  "words_v2_merge2": {
+   "truth": 9,
+   "found": 9,
+   "wer": 0.0,
+   "recall": 1.0,
+   "timed": 9,
+   "median_start_err": 1.0,
+   "share_start_within_t": 0.7778,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  }
+ },
+ {
+  "clip": "animation-00",
+  "kind": "animation",
+  "words_v1": {
+   "truth": 9,
+   "found": 9,
+   "wer": 0.0,
+   "recall": 1.0,
+   "timed": 9,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.7778,
+   "invented": 1,
+   "invented_per_min": 3.65,
+   "scorer": 1
+  },
+  "words_v2": {
+   "truth": 9,
+   "found": 9,
+   "wer": 0.0,
+   "recall": 1.0,
+   "timed": 9,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.7778,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  },
+  "words_v2_merge2": {
+   "truth": 9,
+   "found": 9,
+   "wer": 0.0,
+   "recall": 1.0,
+   "timed": 9,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.7778,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  }
+ },
+ {
+  "clip": "animation-01",
+  "kind": "animation",
+  "words_v1": {
+   "truth": 9,
+   "found": 8,
+   "wer": 0.1111,
+   "recall": 0.8889,
+   "timed": 8,
+   "median_start_err": 3.0,
+   "share_start_within_t": 0.75,
+   "invented": 1,
+   "invented_per_min": 3.64,
+   "scorer": 1
+  },
+  "words_v2": {
+   "truth": 9,
+   "found": 8,
+   "wer": 0.1111,
+   "recall": 0.8889,
+   "timed": 8,
+   "median_start_err": 3.0,
+   "share_start_within_t": 0.75,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  },
+  "words_v2_merge2": {
+   "truth": 9,
+   "found": 9,
+   "wer": 0.0,
+   "recall": 1.0,
+   "timed": 9,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.7778,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  }
+ },
+ {
+  "clip": "animation-02",
+  "kind": "animation",
+  "words_v1": {
+   "truth": 9,
+   "found": 9,
+   "wer": 0.0,
+   "recall": 1.0,
+   "timed": 9,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.7778,
+   "invented": 1,
+   "invented_per_min": 3.79,
+   "scorer": 1
+  },
+  "words_v2": {
+   "truth": 9,
+   "found": 9,
+   "wer": 0.0,
+   "recall": 1.0,
+   "timed": 9,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.7778,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  },
+  "words_v2_merge2": {
+   "truth": 9,
+   "found": 9,
+   "wer": 0.0,
+   "recall": 1.0,
+   "timed": 9,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.7778,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  }
+ },
+ {
+  "clip": "animation-03",
+  "kind": "animation",
+  "words_v1": {
+   "truth": 9,
+   "found": 9,
+   "wer": 0.0,
+   "recall": 1.0,
+   "timed": 9,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.7778,
+   "invented": 1,
+   "invented_per_min": 3.82,
+   "scorer": 1
+  },
+  "words_v2": {
+   "truth": 9,
+   "found": 9,
+   "wer": 0.0,
+   "recall": 1.0,
+   "timed": 9,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.7778,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  },
+  "words_v2_merge2": {
+   "truth": 9,
+   "found": 9,
+   "wer": 0.0,
+   "recall": 1.0,
+   "timed": 9,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.7778,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  }
+ },
+ {
+  "clip": "animation-04",
+  "kind": "animation",
+  "words_v1": {
+   "truth": 9,
+   "found": 8,
+   "wer": 0.2222,
+   "recall": 0.7778,
+   "timed": 7,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.7143,
+   "invented": 1,
+   "invented_per_min": 3.72,
+   "scorer": 1
+  },
+  "words_v2": {
+   "truth": 9,
+   "found": 8,
+   "wer": 0.2222,
+   "recall": 0.7778,
+   "timed": 7,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.7143,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  },
+  "words_v2_merge2": {
+   "truth": 9,
+   "found": 9,
+   "wer": 0.1111,
+   "recall": 0.8889,
+   "timed": 8,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.75,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  }
+ },
+ {
+  "clip": "animation-05",
+  "kind": "animation",
+  "words_v1": {
+   "truth": 9,
+   "found": 8,
+   "wer": 0.2222,
+   "recall": 0.7778,
+   "timed": 7,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.7143,
+   "invented": 1,
+   "invented_per_min": 3.83,
+   "scorer": 1
+  },
+  "words_v2": {
+   "truth": 9,
+   "found": 8,
+   "wer": 0.2222,
+   "recall": 0.7778,
+   "timed": 7,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.7143,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  },
+  "words_v2_merge2": {
+   "truth": 9,
+   "found": 9,
+   "wer": 0.1111,
+   "recall": 0.8889,
+   "timed": 8,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.75,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  }
+ },
+ {
+  "clip": "animation-06",
+  "kind": "animation",
+  "words_v1": {
+   "truth": 9,
+   "found": 9,
+   "wer": 0.1111,
+   "recall": 0.8889,
+   "timed": 8,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.75,
+   "invented": 1,
+   "invented_per_min": 3.7,
+   "scorer": 1
+  },
+  "words_v2": {
+   "truth": 9,
+   "found": 9,
+   "wer": 0.0,
+   "recall": 1.0,
+   "timed": 9,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.7778,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  },
+  "words_v2_merge2": {
+   "truth": 9,
+   "found": 9,
+   "wer": 0.0,
+   "recall": 1.0,
+   "timed": 9,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.7778,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  }
+ },
+ {
+  "clip": "animation-07",
+  "kind": "animation",
+  "words_v1": {
+   "truth": 9,
+   "found": 9,
+   "wer": 0.1111,
+   "recall": 0.8889,
+   "timed": 8,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.625,
+   "invented": 1,
+   "invented_per_min": 3.8,
+   "scorer": 1
+  },
+  "words_v2": {
+   "truth": 9,
+   "found": 9,
+   "wer": 0.0,
+   "recall": 1.0,
+   "timed": 9,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.6667,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  },
+  "words_v2_merge2": {
+   "truth": 9,
+   "found": 9,
+   "wer": 0.0,
+   "recall": 1.0,
+   "timed": 9,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.6667,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  }
+ },
+ {
+  "clip": "gate-dissolve",
+  "kind": "synthetic"
+ },
+ {
+  "clip": "gate-fade",
+  "kind": "synthetic"
+ },
+ {
+  "clip": "gate-flash",
+  "kind": "synthetic"
+ },
+ {
+  "clip": "gate-ntsc",
+  "kind": "synthetic"
+ },
+ {
+  "clip": "gate-one-take-action",
+  "kind": "synthetic"
+ },
+ {
+  "clip": "gate-one-take-room",
+  "kind": "synthetic"
+ },
+ {
+  "clip": "gate-pan",
+  "kind": "synthetic"
+ },
+ {
+  "clip": "gate-sounds",
+  "kind": "synthetic",
+  "effects_v2": {
+   "kind": "effect",
+   "truth": 3,
+   "found": 2,
+   "found_overlap": 1,
+   "start_within_t": 1,
+   "end_within_t": 1,
+   "recall_w": 0.3333
+  },
+  "effect_tags_v2": [
+   [
+    "Telephone dialing, DTMF",
+    88,
+    120
+   ],
+   [
+    "Telephone",
+    96,
+    120
+   ]
+  ]
+ },
+ {
+  "clip": "gate-speech-over-music",
+  "kind": "synthetic",
+  "words_v1": {
+   "truth": 8,
+   "found": 8,
+   "wer": 0.0,
+   "recall": 1.0,
+   "timed": 8,
+   "median_start_err": 3.0,
+   "share_start_within_t": 0.625,
+   "invented": 1,
+   "invented_per_min": 3.68,
+   "scorer": 1
+  },
+  "words_v2": {
+   "truth": 8,
+   "found": 8,
+   "wer": 0.0,
+   "recall": 1.0,
+   "timed": 8,
+   "median_start_err": 3.0,
+   "share_start_within_t": 0.625,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  },
+  "words_v2_merge2": {
+   "truth": 8,
+   "found": 8,
+   "wer": 0.0,
+   "recall": 1.0,
+   "timed": 8,
+   "median_start_err": 3.0,
+   "share_start_within_t": 0.625,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  }
+ },
+ {
+  "clip": "gate-sweep",
+  "kind": "synthetic"
+ },
+ {
+  "clip": "gate-words",
+  "kind": "synthetic",
+  "words_v1": {
+   "truth": 18,
+   "found": 18,
+   "wer": 0.1667,
+   "recall": 0.8333,
+   "timed": 15,
+   "median_start_err": 1.0,
+   "share_start_within_t": 0.8,
+   "invented": 2,
+   "invented_per_min": 10.87,
+   "scorer": 1
+  },
+  "words_v2": {
+   "truth": 18,
+   "found": 18,
+   "wer": 0.0556,
+   "recall": 0.9444,
+   "timed": 17,
+   "median_start_err": 1.0,
+   "share_start_within_t": 0.7647,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  },
+  "words_v2_merge2": {
+   "truth": 18,
+   "found": 18,
+   "wer": 0.0556,
+   "recall": 0.9444,
+   "timed": 17,
+   "median_start_err": 1.0,
+   "share_start_within_t": 0.7647,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  }
+ },
+ {
+  "clip": "podcast-00",
+  "kind": "podcast",
+  "words_v1": {
+   "truth": 69,
+   "found": 62,
+   "wer": 0.2174,
+   "recall": 0.8116,
+   "timed": 56,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.8929,
+   "invented": 0,
+   "invented_per_min": null,
+   "scorer": 1
+  },
+  "words_v2": {
+   "truth": 69,
+   "found": 62,
+   "wer": 0.2174,
+   "recall": 0.8116,
+   "timed": 56,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.8929,
+   "invented": 0,
+   "invented_per_min": null,
+   "scorer": 2
+  },
+  "words_v2_merge2": {
+   "truth": 69,
+   "found": 64,
+   "wer": 0.1884,
+   "recall": 0.8406,
+   "timed": 58,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.8793,
+   "invented": 0,
+   "invented_per_min": null,
+   "scorer": 2
+  }
+ },
+ {
+  "clip": "podcast-01",
+  "kind": "podcast",
+  "words_v1": {
+   "truth": 50,
+   "found": 42,
+   "wer": 0.2,
+   "recall": 0.8,
+   "timed": 40,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.975,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 1
+  },
+  "words_v2": {
+   "truth": 50,
+   "found": 42,
+   "wer": 0.2,
+   "recall": 0.8,
+   "timed": 40,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.975,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  },
+  "words_v2_merge2": {
+   "truth": 50,
+   "found": 48,
+   "wer": 0.12,
+   "recall": 0.9,
+   "timed": 45,
+   "median_start_err": 3.0,
+   "share_start_within_t": 0.9111,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  }
+ },
+ {
+  "clip": "podcast-02",
+  "kind": "podcast",
+  "words_v1": {
+   "truth": 47,
+   "found": 37,
+   "wer": 0.2553,
+   "recall": 0.7447,
+   "timed": 35,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.9143,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 1
+  },
+  "words_v2": {
+   "truth": 47,
+   "found": 37,
+   "wer": 0.2553,
+   "recall": 0.7447,
+   "timed": 35,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.9143,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  },
+  "words_v2_merge2": {
+   "truth": 47,
+   "found": 40,
+   "wer": 0.1915,
+   "recall": 0.8085,
+   "timed": 38,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.8684,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  }
+ },
+ {
+  "clip": "podcast-03",
+  "kind": "podcast",
+  "words_v1": {
+   "truth": 47,
+   "found": 40,
+   "wer": 0.2128,
+   "recall": 0.8085,
+   "timed": 38,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.9737,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 1
+  },
+  "words_v2": {
+   "truth": 47,
+   "found": 40,
+   "wer": 0.2128,
+   "recall": 0.8085,
+   "timed": 38,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.9737,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  },
+  "words_v2_merge2": {
+   "truth": 47,
+   "found": 43,
+   "wer": 0.1489,
+   "recall": 0.8723,
+   "timed": 41,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.9268,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  }
+ },
+ {
+  "clip": "podcast-04",
+  "kind": "podcast",
+  "words_v1": {
+   "truth": 55,
+   "found": 49,
+   "wer": 0.1818,
+   "recall": 0.8364,
+   "timed": 46,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.9565,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 1
+  },
+  "words_v2": {
+   "truth": 55,
+   "found": 49,
+   "wer": 0.1818,
+   "recall": 0.8364,
+   "timed": 46,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.9565,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  },
+  "words_v2_merge2": {
+   "truth": 55,
+   "found": 49,
+   "wer": 0.1818,
+   "recall": 0.8364,
+   "timed": 46,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.9565,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  }
+ },
+ {
+  "clip": "podcast-05",
+  "kind": "podcast",
+  "words_v1": {
+   "truth": 61,
+   "found": 52,
+   "wer": 0.2131,
+   "recall": 0.8033,
+   "timed": 49,
+   "median_start_err": 1.0,
+   "share_start_within_t": 1.0,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 1
+  },
+  "words_v2": {
+   "truth": 61,
+   "found": 52,
+   "wer": 0.2131,
+   "recall": 0.8033,
+   "timed": 49,
+   "median_start_err": 1.0,
+   "share_start_within_t": 1.0,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  },
+  "words_v2_merge2": {
+   "truth": 61,
+   "found": 53,
+   "wer": 0.1967,
+   "recall": 0.8197,
+   "timed": 50,
+   "median_start_err": 2.0,
+   "share_start_within_t": 0.98,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  }
+ },
+ {
+  "clip": "podcast-06",
+  "kind": "podcast",
+  "words_v1": {
+   "truth": 65,
+   "found": 53,
+   "wer": 0.2769,
+   "recall": 0.7538,
+   "timed": 49,
+   "median_start_err": 1.0,
+   "share_start_within_t": 1.0,
+   "invented": 1,
+   "invented_per_min": 20.55,
+   "scorer": 1
+  },
+  "words_v2": {
+   "truth": 65,
+   "found": 53,
+   "wer": 0.2769,
+   "recall": 0.7538,
+   "timed": 49,
+   "median_start_err": 1.0,
+   "share_start_within_t": 1.0,
+   "invented": 1,
+   "invented_per_min": 20.55,
+   "scorer": 2
+  },
+  "words_v2_merge2": {
+   "truth": 65,
+   "found": 53,
+   "wer": 0.2769,
+   "recall": 0.7538,
+   "timed": 49,
+   "median_start_err": 1.0,
+   "share_start_within_t": 1.0,
+   "invented": 1,
+   "invented_per_min": 20.55,
+   "scorer": 2
+  }
+ },
+ {
+  "clip": "podcast-07",
+  "kind": "podcast",
+  "words_v1": {
+   "truth": 76,
+   "found": 53,
+   "wer": 0.3947,
+   "recall": 0.6053,
+   "timed": 46,
+   "median_start_err": 1.0,
+   "share_start_within_t": 0.9783,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 1
+  },
+  "words_v2": {
+   "truth": 76,
+   "found": 53,
+   "wer": 0.3947,
+   "recall": 0.6053,
+   "timed": 46,
+   "median_start_err": 1.0,
+   "share_start_within_t": 0.9783,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  },
+  "words_v2_merge2": {
+   "truth": 76,
+   "found": 53,
+   "wer": 0.3947,
+   "recall": 0.6053,
+   "timed": 46,
+   "median_start_err": 1.0,
+   "share_start_within_t": 0.9783,
+   "invented": 0,
+   "invented_per_min": 0.0,
+   "scorer": 2
+  }
+ }
+]

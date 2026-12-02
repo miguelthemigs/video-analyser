@@ -38,3 +38,18 @@ def test_word_across_cut_is_in_both_and_flagged():
 def test_beat_belongs_to_one_shot():
     m = merge(INFO, FfmpegResult(cuts=[50]), [], [], BeatsResult(tempo_bpm=120, beats=[50]))
     assert m.shots[0].beats == [] and m.shots[1].beats == [50]
+
+
+def test_stretched_last_word_is_kept():
+    # Parakeet often gives a sentence's last word an end far past its sound
+    ff = FfmpegResult(silences=[FrameRange(id="q1", start_frame=290, end_frame=330)])
+    m = merge(INFO.model_copy(update={"frames": 400}), ff,
+              [Word(id="w1", text="beach", start_frame=278, end_frame=318)], [], NO_BEATS)
+    assert [w.text for w in m.transcript] == ["beach"]
+
+
+def test_early_first_word_is_kept():
+    ff = FfmpegResult(silences=[FrameRange(id="q1", start_frame=150, end_frame=190)])
+    m = merge(INFO.model_copy(update={"frames": 400}), ff,
+              [Word(id="w1", text="Hi", start_frame=184, end_frame=200)], [], NO_BEATS)
+    assert [w.text for w in m.transcript] == ["Hi"]

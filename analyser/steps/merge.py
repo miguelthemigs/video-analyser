@@ -21,9 +21,15 @@ def merge(info: VideoInfo, ff: FfmpegResult, words: list[Word], sounds: list[Sou
 
     kept, dropped = [], []
     for w in words:
-        mid = (w.start_frame + w.end_frame) // 2
-        if any(q.start_frame <= mid < q.end_frame for q in ff.silences):
-            dropped.append(w)  # a word in a silent range: Parakeet probably made it up
+        # A word lying (almost) entirely in a silent range was probably made up by Parakeet.
+        # Until 2 Dec 2026 the middle frame decided; but Parakeet starts a sentence's first word
+        # early and stretches its last word late, so real edge words were dropped (found by the
+        # Part 1 re-score). Now: dropped only when >= 80% of the word's frames are silent.
+        length = max(1, w.end_frame - w.start_frame)
+        silent = sum(max(0, min(w.end_frame, q.end_frame) - max(w.start_frame, q.start_frame))
+                     for q in ff.silences)
+        if silent >= 0.8 * length:
+            dropped.append(w)
         else:
             kept.append(w)
 
