@@ -29,8 +29,7 @@ with their times, sounds, and a description of each shot. Local tools measure; C
 | Word | Meaning |
 |---|---|
 | **Shot / cut** | A shot is one continuous take; a cut is the first frame of the next shot |
-| **F1** | One score for "found the right things, and nothing extra" (1 = perfect) |
-| **D** | One score for "Claude described the shots correctly" (1 = perfect) |
+| **Grade** | Every clip gets a grade from 0 to 10, like a school grade: 10 = all right, 0 = all wrong |
 | **A / B** | Calling Claude once for the whole video (A) or once per shot (B) |
 | **1 fps** | Looking at one frame per second, as Gemini does |
 
@@ -39,7 +38,7 @@ with their times, sounds, and a description of each shot. Local tools measure; C
 | Step | Rule |
 |---|---|
 | **1. Commit first** | The expectation is written and committed to git before anything runs |
-| **2. Clip by clip** | An option wins a clip if it scores at least 5 points (out of 100) higher; less is a tie |
+| **2. Clip by clip** | An option wins a clip if its grade is at least 0.5 higher (e.g. 9.0 vs 8.5); less is a tie |
 | **3. Enough wins** | It is *clearly better* only if it wins enough clips that luck is unlikely: 8 of 9, 18 of 26. Fewer than 5 differing clips: no verdict |
 | **4. Price** | A clear winner may cost up to 2×. **No clear winner: the cheaper option wins** |
 | **5. Limits** | Out, whatever the score, above $0.70 or 3 minutes per minute of video, or with more than 5% of shots failed |
@@ -57,7 +56,7 @@ Example: the clip has a real cut at frame 50.
 | nothing | **missed** |
 | a cut where there is none | **false** |
 
-**Deciding score: F1.** It drops for misses and for false cuts: 9 right and 1 false out of 10 → 0.9.
+**Cut grade (0-10).** Misses and false cuts both lower it: 9 right and 1 false out of 10 → **9.0**.
 Speech, sounds and beats must pass a mark (e.g. at most 5 wrong words in 100).
 
 ### Part 2: did Claude describe each shot correctly?
@@ -71,8 +70,8 @@ Example: a title card with 3 red squares and the text "NEXT STOP", over a voiceo
 | "voiceover" | who speaks |
 | "Sofia" in the transcript | the name |
 
-**Deciding score: D**, the share of checks right per clip (framing, speaker, text, content).
-A shot Claude failed on counts as wrong.
+**Description grade (0-10)**: the share of checks right (framing, speaker, text, content). All right → **10**;
+9 of 10 right → **9.0**. A shot Claude failed on counts as wrong.
 
 ### Part 3 (next): our analyser or Gemini?
 
