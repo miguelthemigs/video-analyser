@@ -129,8 +129,32 @@ a second). Somewhere in it: a title card with **two red squares** and the text *
 surf shot with the text **EXIT 4**, and a voice saying **"Hi, I'm Maria, and this is the north
 beach."**
 
-**Step 1: the answer sheet is written while the clip is built.** Nobody watched the clip to write
-this; the builder saved what it did (`clips/testset/action-02.json`, shortened):
+**Step 1: we build the clip, so we know the answers.** Nobody watches the clip afterwards. The
+builder program makes every part of it, and writes down each thing at the moment it does it:
+
+| What the builder does | So it knows |
+|---|---|
+| Takes 28 frames of the kitesurf video, then glues on 13 frames of the bike video | there is a **cut at frame 28** |
+| Draws **2 red squares** and the text "NEXT STOP" on frames 194 to 224 | the card, its colour, count and text |
+| Makes a computer voice say "Hi" and pastes it in starting at frame 177 | **"Hi" starts at frame 177** |
+
+In code it is just this (`analyser/lab/build.py`, simplified):
+
+```python
+for piece in pieces:                       # e.g. 28 frames of kitesurf, 13 of bike, ...
+    if frame > 0:
+        answer_key.cuts.append(frame)      # the cut is exactly where we glue
+    glue(piece)
+    frame += piece.length
+draw_text("NEXT STOP", frames=(194, 224))
+answer_key.texts.append(("NEXT STOP", 194, 224))
+paste_voice("Hi", at_frame=177)
+answer_key.words.append(("Hi", 177))
+```
+
+(For the podcast clips the words were written down by the researchers who published the AMI meeting
+recordings; we use their list.) The result is the answer key (`clips/testset/action-02.json`,
+shortened):
 
 ```json
 { "cuts":  [28, 41, 57, 91, 108, "... 21 in total"],
