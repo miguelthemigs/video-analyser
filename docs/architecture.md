@@ -33,9 +33,9 @@ then why each choice was made. "Measured" marks a choice settled by a graded com
 <text x="655" y="274" fill="#eee" text-anchor="middle">[external]</text>
 <text x="655" y="290" fill="#fff" text-anchor="middle" font-size="11">Hugging Face, Zenodo</text>
 <rect x="20" y="230" width="170" height="74" rx="8" fill="#fff" stroke="#888" stroke-dasharray="5 4"/>
-<text x="105" y="254" fill="#333" text-anchor="middle" font-weight="bold">Gemini API · Mistral embed</text>
+<text x="105" y="254" fill="#333" text-anchor="middle" font-weight="bold">Gemini API</text>
 <text x="105" y="272" fill="#666" text-anchor="middle">[planned, Part 3]</text>
-<text x="105" y="288" fill="#333" text-anchor="middle" font-size="11">the comparison and the PoC</text>
+<text x="105" y="288" fill="#333" text-anchor="middle" font-size="11">the Part 3 comparison</text>
 <line x1="190" y1="80" x2="268" y2="130" stroke="#445" stroke-width="1.5" marker-end="url(#a1)"/>
 <text x="96" y="150" fill="#334" font-size="11">video in,</text><text x="96" y="164" fill="#334" font-size="11">timeline.json out</text>
 <line x1="490" y1="130" x2="568" y2="80" stroke="#445" stroke-width="1.5" marker-end="url(#a1)"/>
@@ -52,7 +52,7 @@ then why each choice was made. "Measured" marks a choice settled by a graded com
 | Video Analyser | Measures cuts, speech, sounds and beats locally; asks Claude to describe each shot | – |
 | Anthropic API | Fills one fixed form per shot, and the summary | yes: resized frames and text, never the video |
 | Model hubs | Parakeet, PANNs and SigLIP 2 weights, downloaded once | download only |
-| Gemini, Mistral (planned) | Part 3 comparison; the embedding proof of concept | not yet |
+| Gemini (planned) | the Part 3 comparison | not yet |
 
 ## 2. Containers (C4 level 2)
 
@@ -141,7 +141,7 @@ then why each choice was made. "Measured" marks a choice settled by a graded com
 <line x1="455" y1="320" x2="658" y2="262" stroke-dasharray="4 3"/><line x1="645" y1="315" x2="670" y2="280"/>
 <line x1="705" y1="278" x2="705" y2="328"/>
 </g>
-<text x="470" y="62" fill="#2f855a" font-size="10">five at the same time; merge waits for all</text>
+<text x="460" y="26" fill="#2f855a" font-size="10">five at the same time; merge waits for all</text>
 <text x="60" y="372" fill="#1f6fb2" font-size="10">dashed: B, one Claude call per shot in parallel (LangGraph Send), the quality mode with Opus</text>
 </svg>
 </div>
@@ -176,6 +176,7 @@ then why each choice was made. "Measured" marks a choice settled by a graded com
 | Orchestration | LangGraph: parallel edges for the four tools, `Send` for the shots, reducers to collect | the graph is the workflow; parallel where nothing depends on anything | the four tools overlap in time (tested); shots run in parallel |
 | Saving | Every step writes a file; every call logs tokens, images, cost, time | a run can be followed and audited; it made the budget guard possible | the Part 2 runner stopped itself at a fixed budget |
 | Truth | A separate lab builds clips with known answers; nothing is labelled by hand or drafted from a tool's output | the tools cannot grade themselves | found its own bug (frame counter restarts) before any comparison |
+| Reference matching | Not with embeddings (Mistral embed tested locally and not adopted) | the supervisor's idea: find the closest reference clip | camera move: every embedding at chance (P@1 0.28-0.32, zoom order 0.50); optical flow 0.88 and 1.00. **Measured** |
 | Screen | FastAPI + React, only shows | logic stays in Python | not built yet (Part 3) |
 
 **What the architecture costs.** Cost follows the number of shots, not the length. With the

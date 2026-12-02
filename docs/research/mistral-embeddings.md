@@ -1,5 +1,7 @@
 # Mistral multimodal embeddings: can the analyser use them?
 
+**Result (2 Dec 2026, see *Results and Decisions*):** the proof of concept ran locally on 140 clips. 3 of 4 pass marks failed: camera movement was at chance for every embedding (a plain optical-flow measurement got 0.88), and colour lost to a histogram. Not adopted.
+
 Research note, 1 December 2026. Nothing was installed or run and no paid API was called. Every fact
 has its source URL. Anything the official pages do not say is marked **unconfirmed**.
 

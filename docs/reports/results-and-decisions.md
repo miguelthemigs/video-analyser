@@ -17,6 +17,7 @@ embedding proof of concept); Part 3 (comparing with Gemini) is next.
 | How Claude is called | **A: one call for the whole video** | no clear quality difference on 18 clips, 31% cheaper |
 | Which model describes shots | **Sonnet** | no clear quality difference on 18 clips, 44% cheaper |
 | Which model writes the summary | **Opus** (unchanged) | not compared |
+| Embeddings for reference matching | **Not adopted** | at chance on camera moves; a measurement did far better |
 | Quality mode | **B + Opus** kept as an option (`--arch b --shot-model claude-opus-5-5`) | the few clips that did differ all favoured it |
 
 **The result of these choices**, on the same 17 clips:
@@ -115,6 +116,29 @@ combination before adopting it, as the grading order requires.
 clips. 9 are on the podcast's wide room shots: who speaks there, and counting the four people (a few
 pixels tall at 352×288). The other 4 are on action clips: 3 speaker labels and 1 content check.
 
+## Follow-up 3: Mistral embeddings (proof of concept, local, $0)
+
+**The idea (from the supervisor).** Turn a video into a vector, keep reference clips (a wanted camera
+move, a colour look) in a store, and find the closest reference for a new clip. **Tested:**
+Mistral Multimodal Embed (video vectors from 16 frames) against SigLIP 2 (already in the analyser)
+and against a plain measurement with no AI. 140 clips built by code with known properties; each
+clip is matched against references made from *other* pictures, so a match must come from the
+property, not the picture. P@1 = how often the closest reference has the same property.
+
+| Property (classes) | Mistral video | Mistral image average | SigLIP 2 | Measurement, no AI |
+|---|---|---|---|---|
+| Content: bike, surf, skate, kite, cartoon, meeting (6) | 1.00 | 1.00 | 1.00 | – |
+| Camera move: static, pans, zoom in/out (5) | 0.32 | 0.30 | 0.28 | **0.88** (optical flow) |
+| Zoom in vs zoom out (order test) | 0.50 | 0.60 | 0.50 | **1.00** |
+| Colour look: b&w, sepia, warm, cool… (6) | 0.65 | **0.90** | 0.68 | 0.83 (histogram) |
+
+**Verdict against the committed pass marks: 3 of 4 fail.** Content is too easy to separate (all
+1.00); camera movement is at chance for every embedding, including Mistral's video vector, which
+was built to see frame order; on colour the video vector loses to a histogram. Speed passes (1.5 s per
+clip). **Decision: not adopted.** For "does this clip have the camera move or look I want?", a
+measurement does it better: optical flow for movement, a histogram (or Mistral's image average) for
+colour. Embeddings stay a candidate for one thing only: searching a library of past runs by content.
+
 ## What we learned
 
 1. **What 1 fps loses is sampling, not intelligence.** It still finds 98% of the podcast's cuts
@@ -127,7 +151,10 @@ pixels tall at 352×288). The other 4 are on action clips: 3 speaker labels and 
 4. **Claude believes the measurements it is given.** On the first 9 clips, 5 of the old default's 7 speaker errors came
    from the speech model starting a sentence's first word 0.25 s early, so the word was given to the
    shot before, and Claude called that shot "voiceover".
-5. **A test must be hard enough to separate.** Even the harder clips were mostly solved by every
+5. **Measure before you embed.** A plain optical-flow measurement told camera moves apart 88% of the
+   time and zoom direction every time; every embedding, Mistral's video vector included, was at
+   chance. Embeddings describe *what* is in a picture, not *how* it was filmed.
+6. **A test must be hard enough to separate.** Even the harder clips were mostly solved by every
    setting. "Not shown to be worse" is all 18 clips can say; harder checks (small objects, counts,
    small text, actions) are needed before trusting the cheap setting on difficult footage.
 
@@ -150,4 +177,6 @@ pixels tall at 352×288). The other 4 are on action clips: 3 speaker labels and 
 2. Harder description checks (small objects, counts, small text, actions) before trusting the cheap
    setting on difficult footage.
 3. Silero VAD for speech edges; sound effects are still under their gate.
-4. The server and the four screens.
+4. If reference matching (camera move, look) is wanted, build it on measurements (optical flow,
+   colour histogram), not embeddings.
+5. The server and the four screens.
