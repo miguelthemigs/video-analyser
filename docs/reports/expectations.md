@@ -147,3 +147,38 @@ written knowing that.
 | Montages (hard cuts) | slightly below scdet (it misses some cuts between similar shots); **no clear difference or scdet better** |
 | Gates | TransNetV2 better: dissolve found, flash ignored; fade found but late; the 1-frame shot maybe |
 | Decision | scdet stays the main detector for hard cuts; TransNetV2 is added only if it wins clearly |
+
+## Mistral Multimodal Embed proof of concept (committed before any embedding run)
+
+**Question** (from `docs/research/mistral-embeddings.md` §5): on clips whose property is known from
+code, does Mistral's video embedder find a reference with the same property better than SigLIP 2
+(already in the stack), and does it see movement that an average over frames cannot?
+
+**Model.** `mistralai/Mistral-Multimodal-Embed-1B` (Apache 2.0), run locally on the CPU, 16 evenly
+spaced frames per clip, $0. Loaded with `trust_remote_code` (the model code ships with the weights,
+as the model card says).
+
+**Deviations from the research note, decided now:** (1) the content set uses our own sources
+instead of UCF101 (a 6.5 GB download with an unclear licence): 6 classes known by provenance (bike,
+surf, skate, kite, cartoon, meeting), 5 clips of 4 s each; references are all other clips, so
+segments of the same take can match each other, which makes this set **easy**. (2) The 10 photos
+for the camera and colour sets are stills from our footage (5 action takes, Big Buck Bunny), not
+public-domain photos. Camera: static, pan left, pan right, zoom in, zoom out (50 clips). Colour:
+neutral, black and white, sepia, warm, cool, high contrast (60 clips). Leave one photo out.
+
+**Methods:** C-video (Mistral video vector), C-mean (mean of Mistral image vectors over the same
+16 frames), S-mean (mean of SigLIP 2 image vectors), and a measured baseline without AI (colour:
+HSV histogram; movement: optical flow over time, OpenCV Farnebäck).
+
+**Pass marks (as proposed in the research note):**
+
+| Claim | Passes if | Expected |
+|---|---|---|
+| Better for content | C-video P@1 ≥ 0.80 **and** ≥ S-mean + 0.05 | P@1 near 1.0 for all methods (easy set): **fails the +0.05 margin** |
+| Sees movement | camera P@1 (C-video) ≥ 0.60 and zoom order test ≥ 0.80 | **partly**: order test above the image means, P@1 around 0.5 |
+| Beats measurement for looks | C-video colour P@1 ≥ histogram P@1 | **fails**: the histogram wins on colour |
+| Fast enough | ≤ 3 s per 16-frame clip on the M5 CPU | about 1-3 s: passes |
+
+**Decision rule (from the note):** only content passes → worth a later "search past runs" feature,
+nothing more; movement and colour pass → the supervisor's reference-matching idea has support;
+S-mean equals C-video everywhere → SigLIP 2 already covers it.
