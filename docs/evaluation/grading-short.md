@@ -1,107 +1,102 @@
 # Video Analyser: How We Grade
 
-## Why this document exists
+After reviewing the plan, Ruud asked one question: *how will you know that one option is better
+than another?* This document is the answer. It fixes how every choice is graded, before anything is
+built, so decisions are made by numbers and not by impression.
 
-The Video Analyser turns a short video (up to 60 seconds) into one file that an AI editor can read:
-where every shot starts and ends, every spoken word and when it is said, the music, sound effects
-and silences, and a short description of each shot. Small tools on my Mac do the measuring; Claude
-writes the descriptions.
+**The analyser** turns a short video (up to 60 s) into one file an AI editor can read: shots, words
+with their times, sounds, and a description of each shot. Local tools measure; Claude describes.
 
-While planning it, I had a list of choices to make. Should the analyser look at every frame, or at
-one frame per second like Gemini does? Should Claude be called once per shot, or once for the whole
-video? Is the expensive model worth it, or is the cheap one good enough?
+## The three rules
 
-When I showed the plan to Ruud, his feedback was simple: *how will you actually know that one
-option is better than another?* "It looked better" is not an answer. So before building anything,
-I wrote down how every choice would be judged. This document is that agreement.
+| Rule | What it means |
+|---|---|
+| **Nobody labels by hand** | Code builds the test clips from real footage, at known frames, so the right answers are known before any tool runs |
+| **No AI grades AI** | Every score is computed by code, against those answers |
+| **The frame is the clock** | A video has 25 frames per second; "on time" means within a few frames |
 
-## Where the right answers come from
+## The test clips
 
-To say whether a tool is right, I need to know the right answer first. The usual way is to watch
-the test videos and write down every cut and every word by hand. I decided not to do that: it is
-slow, and it is easy to get wrong.
+| Type | Built from | Stresses |
+|---|---|---|
+| Podcast | a real 4-person meeting (AMI corpus), cut between its cameras | real speech, who speaks |
+| Action | five single-take sports clips, cut into 15-24 shots | very short shots, fast motion |
+| Animation | Big Buck Bunny, re-cut, with a voiceover | drawn pictures, music |
+| Gates | fades, dissolves, flashes, timed words, sounds | the tools' known weak spots |
 
-Instead, **code builds the test clips, so it knows the answers before any tool runs.** It takes real,
-openly licensed footage (a real meeting, sports clips, an animated film) and cuts it at frames it
-chooses. It burns text into chosen shots, adds a computer voice saying known words at known moments,
-and places beeps and silences where it wants them. The answers are written down at the same moment
-the clip is made. For example, one clip has a cut at frame 50, a title card with three red squares,
-and a voice saying "Hi, I'm Sofia", and the code knows all of it.
+## Key words
 
-Two more rules follow from this. **No AI grades another AI**: every score is computed by plain
-code that compares a tool's output with the known answers. And **the frame number is the clock**:
-a video is 25 frames per second, and "on time" means within a few frames.
+| Word | Meaning |
+|---|---|
+| **Shot / cut** | A shot is one continuous take; a cut is the first frame of the next shot |
+| **F1** | One score for "found the right things, and nothing extra" (1 = perfect) |
+| **D** | One score for "Claude described the shots correctly" (1 = perfect) |
+| **A / B** | Calling Claude once for the whole video (A) or once per shot (B) |
+| **1 fps** | Looking at one frame per second, as Gemini does |
 
-## How one option is judged against another
+## How a choice is decided
 
-Every comparison follows the same steps.
+| Step | Rule |
+|---|---|
+| **1. Commit first** | The expectation is written and committed to git before anything runs |
+| **2. Clip by clip** | An option wins a clip if it scores at least 5 points (out of 100) higher; less is a tie |
+| **3. Enough wins** | It is *clearly better* only if it wins enough clips that luck is unlikely: 8 of 9, 18 of 26. Fewer than 5 differing clips: no verdict |
+| **4. Price** | A clear winner may cost up to 2×. **No clear winner: the cheaper option wins** |
+| **5. Limits** | Out, whatever the score, above $0.70 or 3 minutes per minute of video, or with more than 5% of shots failed |
 
-**First, I write down what I expect, and commit it to git before running anything.** That includes
-which clips, which single number decides, and what I think will happen. Git records the time, so it
-is visible afterwards that the expectation came first and was not adjusted to fit the result.
+## What is measured
 
-**Then both options run on the same clips, and code scores each one, clip by clip.** On every clip,
-the option that scores at least 5 points higher (out of 100) wins that clip; a smaller gap is a tie.
+### Part 1: did the tools find things at the right moment?
 
-**An option only counts as clearly better if it wins enough clips that luck is an unlikely
-explanation.** With 9 clips that differ, it must win at least 8; with 26, at least 18. (This is a
-standard sign test.) Fewer than 5 differing clips is too few to say anything.
+Example: the clip has a real cut at frame 50.
 
-**Price matters too.** A clearly better option may cost up to twice as much. **If neither is clearly
-better, the cheaper one wins**, because there is no proof the expensive one is worth it.
+| The tool reports | Counts as |
+|---|---|
+| a cut at frame 50, 51 or 52 | **right** |
+| a cut at frame 60 | **late** |
+| nothing | **missed** |
+| a cut where there is none | **false** |
 
-**Some limits apply whatever the score.** An option is out if it costs more than $0.70 per minute of
-video, takes more than 3 minutes per minute of video, or fails on more than 5% of shots.
+**Deciding score: F1.** It drops for misses and for false cuts: 9 right and 1 false out of 10 → 0.9.
+Speech, sounds and beats must pass a mark (e.g. at most 5 wrong words in 100).
 
-Finally, the result is written honestly: a tie is "no clear difference", never "the same", because
-a small test can only show big differences.
+### Part 2: did Claude describe each shot correctly?
 
-## What is measured in each part
+Example: a title card with 3 red squares and the text "NEXT STOP", over a voiceover "Hi, I'm Sofia".
 
-**Part 1 asks: did the measuring tools find things at the right moment?** If the clip has a cut at
-frame 50, a tool that reports it at frame 50, 51 or 52 is right; one that reports frame 60 is late;
-one that reports nothing has missed it; one that reports a cut where there is none has made a false
-cut. One number, called F1, sums this up: it drops for both misses and false cuts (9 right and 1
-false out of 10 gives 0.9). Speech is checked the same way: how many words were heard wrong (at
-most 5 in 100 for a clear voice), whether each word starts on time, and whether words were made up
-where nobody speaks.
+| Claude must say | Checked by code |
+|---|---|
+| "red" and "three" | colour and count |
+| "NEXT STOP" | the text, word for word |
+| "voiceover" | who speaks |
+| "Sofia" in the transcript | the name |
 
-**Part 2 asks: did Claude describe each shot correctly?** Claude fills in a short form for every
-shot, and code compares it with what was built into the clip. For the title card above, Claude
-should mention "red" and "three", copy "NEXT STOP" exactly, and say the speaker is a "voiceover";
-the name "Sofia" should appear in the transcript. A close-up camera should be called a close-up, and
-the bike footage should be described as a bike. The clip's score, called D, takes each kind of check
-(framing, speaker, text, content), works out the share that was right, and averages those shares; a
-shot Claude failed on counts as wrong on all of them.
+**Deciding score: D**, the share of checks right per clip (framing, speaker, text, content).
+A shot Claude failed on counts as wrong.
 
-**Part 3, which comes next, asks: is our analyser as good as Gemini?** Both systems' outputs are
-scored by the same code against the same answers, on four questions from the research: how much of
-what is in the clip was found, how much of it is at the right moment, whether an editor could work
-from it (code asks it questions like "on which frame does the word *harbour* start?"), and whether
-it understood what is in the clip. Cost and time are compared as well.
+### Part 3 (next): our analyser or Gemini?
 
-## How we keep ourselves honest
+Both are scored by the same code, against the same answers.
 
-Nobody, person or AI, decides a result by looking at it. Code builds the answers, code scores, and
-code applies the rule above. Each step leaves a trace: the answers have a fingerprint that is
-committed to git, every expectation has a commit time, and every Claude call records what it cost.
+| Criterion | Question |
+|---|---|
+| Completeness | How much of what is in the clip was found? |
+| Temporal accuracy | How much of it is at the right moment? |
+| Editing usefulness | Can an editor work from it? (e.g. "on which frame does *harbour* start?") |
+| Understanding | Did it get what is in the clip? |
 
-So anyone can check the whole process with one command, `uv run va lab audit`. It confirms that the
-answers have not changed since they were made, that every run started after its expectation was
-committed, and how much Claude cost in total. On 2 December 2026 it passed for all 7 comparisons
-(128 runs), with $15.03 spent.
+<div class="page-break"></div>
 
-There are limits to this. I worked with Claude Code, which wrote the expectations, the code and the
-reports, so the real safeguards are the git history and the audit, which anyone can re-run. And
-where I departed from the plan, the results document says so instead of hiding it: one small check
-of a tool before its expectation was written, the cost limits added to the decision code after the
-first runs, and going 3 cents over the $15 budget.
+## Who checks what
 
-## What happened when we used it
+| Rule | Checked by |
+|---|---|
+| The answers are not changed | Their fingerprint is committed to git; the audit recomputes it |
+| The expectation came first | The audit compares each run's start time with the commit time |
+| No AI grading | The scorer is plain code; no model is called while scoring |
+| The decision | Code counts the wins, applies the price rule and the limits |
+| The budget | Every Claude call logs its cost; the runner stops at the budget |
 
-The rule did what Ruud asked for: it decided things I would otherwise have decided by feel. It
-confirmed that looking at every frame finds cuts far better than one frame per second (26 clips out
-of 26). It ruled out sending Claude one frame per second, because too many short shots got no frame
-at all. And twice it chose the cheaper option, because the expensive one was never *clearly*
-better, which is why the analyser now uses one call for the whole video with Sonnet. The details
-are in *Results and Decisions*.
+Anyone can re-run every check with `uv run va lab audit`. On 2 Dec 2026 it **passed**: 7 comparisons,
+128 runs, $15.03 spent. Limit: Claude Code wrote the code and the reports, so git and the audit are the
+safeguards; departures from the plan are listed in *Results and Decisions*.
