@@ -218,6 +218,50 @@ This also explains the main weakness: Claude cannot *hear* who speaks. It reads 
 shot" next to a picture, and when the people in that picture are a few pixels tall, it guesses
 "voiceover".
 
+### Two ways to call Claude: per shot (B) or the whole video (A)
+
+Think of a photo album with 20 photos, where every photo needs a caption.
+
+- **B, one call per shot:** Claude gets **one photo at a time** ("here is shot 9 and what was said
+  during it; fill its form"). 20 separate requests, all sent at the same time.
+- **A, one call for the whole video:** Claude gets **the whole album at once** ("here are all 20
+  shots and what was said in each; fill 20 forms").
+
+Both get exactly the same frames and the same words. Only the packaging differs. One flag switches
+between them:
+
+```python
+# analyser/graph.py
+def route_describe(state):
+    if state["settings"]["arch"] == "a":
+        return "describe_all"                        # A: one node, one request
+    return [Send("describe_shot", {"shot": shot})    # B: one job per shot, run in parallel
+            for shot in state["shots"]]
+```
+
+```python
+# B: analyser/steps/describe_shot.py  (runs 20 times, one shot each)
+content = [image(f) for f in shot.frames] + [text(shot_words_and_sounds)]
+form = ask(claude, PROMPT_ONE_SHOT, content, form=ShotDescription)     # 1 form back
+
+# A: analyser/steps/describe_all.py   (runs once, all shots)
+for s in shots:
+    content += [text(f"Shot {s.id}:")] + [image(f) for f in s.frames]
+content += [text(words_and_sounds_of_every_shot)]
+form = ask(claude, PROMPT_ALL_SHOTS, content, form=AllShotsForm)   # 20 forms back
+```
+
+| | B: per shot | A: whole video |
+|---|---|---|
+| Requests per video | one per shot (20) | 1 |
+| Instructions sent | 20 times | once |
+| Claude's attention | one shot at a time | spread over all shots |
+| Cost per clip | $0.21 | **$0.14** (31% cheaper) |
+| Mistakes on 18 clips | **10** | 17 |
+
+**So A is not better, it is cheaper.** It makes a few more mistakes, all of one kind (tiny people in
+far-away shots), but costs a third less. The decision below explains why that trade was taken.
+
 <div class="decision" markdown="1">
 **Decision: one Claude call for the whole video (A), not one per shot (B).**
 
