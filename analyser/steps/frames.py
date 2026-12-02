@@ -83,6 +83,18 @@ def target_size(info: VideoInfo) -> tuple[int, int]:
     return max(2, int(info.width * scale) // 2 * 2), max(2, int(info.height * scale) // 2 * 2)
 
 
+def select_expr(frames: list[int]) -> str:
+    """ffmpeg select expression for sorted frame numbers; runs of frames become one between(),
+    so a shot's every frame does not make hundreds of terms (that ran ffmpeg out of memory)."""
+    runs, start = [], None
+    for a, b in zip(frames, frames[1:] + [None]):
+        start = a if start is None else start
+        if b != a + 1:
+            runs.append((start, a))
+            start = None
+    return "+".join(f"eq(n\\,{a})" if a == b else f"between(n\\,{a}\\,{b})" for a, b in runs)
+
+
 def extract(run_dir: Path, info: VideoInfo, frames: list[int]) -> dict[int, Path]:
     """Extract the given frames as JPEGs at frames/f-<n>.jpg, resized to fit 1280x720."""
     out_dir = Path(run_dir) / "frames"
@@ -91,7 +103,7 @@ def extract(run_dir: Path, info: VideoInfo, frames: list[int]) -> dict[int, Path
     w, h = target_size(info)
     for i in range(0, len(todo), 200):
         chunk = todo[i:i + 200]
-        sel = "+".join(f"eq(n\\,{f})" for f in chunk)
+        sel = select_expr(chunk)
         tmp = out_dir / "tmp-%04d.jpg"
         run_cmd([tool("ffmpeg"), "-hide_banner", "-loglevel", "error", "-y", "-i",
                  str(Path(run_dir) / "video.mp4"), "-vf", f"select='{sel}',scale={w}:{h}",

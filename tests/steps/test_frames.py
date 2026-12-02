@@ -58,3 +58,8 @@ def test_pick_frames_on_cuts_clip(clips, tmp_path):
     shots = pick_frames(tmp_path, info, m, "first-middle-last")
     assert [len(s.frames) for s in shots] == [1, 1, 1]  # solid colours: duplicates removed
     assert all((tmp_path / "frames" / f"f-{s.frames[0]:05d}.jpg").exists() for s in shots)
+
+
+def test_select_expr_merges_runs():
+    from analyser.steps.frames import select_expr
+    assert select_expr([3, 4, 5, 9]) == "between(n\\,3\\,5)+eq(n\\,9)"

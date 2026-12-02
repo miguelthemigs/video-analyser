@@ -158,7 +158,7 @@ class CallLog(BaseModel):
 
 class RunSettings(BaseModel):
     arch: Literal["a", "b"] = "b"
-    frame_rule: Literal["first-middle-last", "one-per-second"] = "first-middle-last"
+    frame_rule: Literal["first-middle-last", "one-per-second", "every-frame"] = "first-middle-last"
     shot_model: str = "claude-opus-5-5"
     summary_model: str = "claude-opus-5-5"
 
