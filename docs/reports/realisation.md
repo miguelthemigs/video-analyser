@@ -147,6 +147,32 @@ def check_shot(desc, expected_id):          # a rule in code, not another AI
     if not desc.action.strip():     return "empty action"
 ```
 
+### What Claude actually sees
+
+Claude never watches the video and never hears the audio. It sees **a few still frames per shot**
+and **reads text that the local tools wrote**. For the 20-second clip `action-02`:
+
+| Call | Model | What goes in | What comes out |
+|---|---|---|---|
+| 1. Shots | Sonnet | for each of the 20 shots: 1-3 still frames (**34 images**), plus that shot's spoken words (from Parakeet) and sounds (from PANNs), as text | one form per shot |
+| 2. Summary | Opus | **text only**: every shot form, the full transcript, the sounds | summary, structure, locations |
+
+What call 1 looks like (shortened):
+
+```text
+Shot 9 (2 frames):  [image] [image]
+Shot 10 (1 frame):  [image]
+...
+Shot 9.   Words spoken in this shot: Hi I'm
+          Sounds: Telephone dialing
+Shot 10.  Words spoken in this shot: I'm Maria and
+          Sounds: (none detected)
+```
+
+This explains the main weakness: Claude cannot *hear* who speaks. It reads "words spoken in this
+shot" next to a picture, and when the people in that picture are a few pixels tall, it guesses
+"voiceover".
+
 <div class="decision" markdown="1">
 **Decision: one Claude call for the whole video (A), not one per shot (B).**
 
@@ -196,8 +222,8 @@ writes the summary. `end` puts everything into `timeline.json`:
   "shots": [{"shot_id": 11, "start_frame": 194, "end_frame": 224,
              "description": {"subjects": "two red squares ...",
                              "text_on_screen": ["NEXT STOP"]}}],
-  "transcript": [{"id": "w1", "text": "Hi", "start_frame": 177, "shots": [7]}],
-  "run": {"total_cost_usd": 0.15, "total_seconds": 18.4} }
+  "transcript": [{"id": "w1", "text": "Hi", "start_frame": 168, "shots": [10]}],
+  "run": {"total_cost_usd": 0.15, "total_seconds": 32.8} }
 ```
 
 <div class="page-break"></div>
