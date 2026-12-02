@@ -80,7 +80,7 @@ def test_shots_described_in_parallel_then_summary(tmp_path):
     for f in (0, 50, 100):
         (tmp_path / "frames" / f"f-{f:05d}.jpg").write_bytes(b"\xff\xd8jpg")
     t = time.time()
-    out = run(tmp_path / "x.mp4", tmp_path, RunSettings(), claude=fake, steps=steps)
+    out = run(tmp_path / "x.mp4", tmp_path, RunSettings(arch="b"), claude=fake, steps=steps)
     took = time.time() - t
     assert [r["status"] for r in sorted(out["described"], key=lambda r: r["shot_id"])] == ["ok"] * 3
     assert out["summary_status"] == "ok" and took < 0.9 + 0.3
@@ -111,7 +111,7 @@ def test_no_cut_video_is_one_call(tmp_path):
                                                                        end=[]), locations=[])])
     (tmp_path / "frames").mkdir()
     (tmp_path / "frames" / "f-00000.jpg").write_bytes(b"jpg")
-    run(tmp_path / "x.mp4", tmp_path, RunSettings(), claude=fake,
+    run(tmp_path / "x.mp4", tmp_path, RunSettings(arch="b"), claude=fake,
         steps=fake_steps(cuts=(), describe_shot=describe_shot))
     assert len(fake.requests) == 2  # 1 shot + 1 summary
 
@@ -120,3 +120,9 @@ def test_no_cut_video_is_one_call(tmp_path):
 def test_graph_runs_without_audio(clips, tmp_path):
     out = run(clips["no_audio"], tmp_path, RunSettings(), describe=False)
     assert out["words"] == [] and out["sounds"] == []
+
+
+def test_defaults_are_the_measured_winners():
+    s = RunSettings()
+    assert (s.arch, s.frame_rule, s.shot_model, s.summary_model) == \
+        ("a", "first-middle-last", "claude-sonnet-5-5", "claude-opus-5-5")

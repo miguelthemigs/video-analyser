@@ -514,5 +514,154 @@
    "probes_y": "74/75",
    "thinning_action_y": 0.0
   }
+ },
+ "A_opus_vs_A_sonnet_17": {
+  "x": "A + Opus",
+  "y": "A + Sonnet",
+  "metric": "description score D",
+  "delta": 0.05,
+  "clips": 17,
+  "wins_x": 2,
+  "wins_y": 0,
+  "ties": 15,
+  "needed": null,
+  "mean_d": 0.033,
+  "ci95": [
+   0.0019,
+   0.0762
+  ],
+  "clearly_better": null,
+  "cost_x": 0.1504,
+  "cost_y": 0.0839,
+  "time_x": 21.28,
+  "time_y": 19.93,
+  "winner": "A + Sonnet",
+  "reason": "no clear difference (only 2 clips differ by \u03b4; at least 5 are needed); the tie goes to the cheaper option",
+  "guard_x": [],
+  "guard_y": [],
+  "per_clip": [
+   {
+    "clip": "action-00",
+    "x": 0.9524,
+    "y": 0.9524,
+    "d": 0.0
+   },
+   {
+    "clip": "action-01",
+    "x": 0.9848,
+    "y": 0.9394,
+    "d": 0.0454
+   },
+   {
+    "clip": "action-02",
+    "x": 0.9841,
+    "y": 0.9683,
+    "d": 0.0158
+   },
+   {
+    "clip": "action-10",
+    "x": 1.0,
+    "y": 1.0,
+    "d": 0.0
+   },
+   {
+    "clip": "action-11",
+    "x": 1.0,
+    "y": 1.0,
+    "d": 0.0
+   },
+   {
+    "clip": "action-12",
+    "x": 0.9526,
+    "y": 0.9526,
+    "d": 0.0
+   },
+   {
+    "clip": "animation-00",
+    "x": 0.9744,
+    "y": 0.9744,
+    "d": 0.0
+   },
+   {
+    "clip": "animation-01",
+    "x": 1.0,
+    "y": 1.0,
+    "d": 0.0
+   },
+   {
+    "clip": "animation-02",
+    "x": 1.0,
+    "y": 1.0,
+    "d": 0.0
+   },
+   {
+    "clip": "animation-10",
+    "x": 0.963,
+    "y": 0.963,
+    "d": 0.0
+   },
+   {
+    "clip": "animation-11",
+    "x": 0.9697,
+    "y": 0.9697,
+    "d": 0.0
+   },
+   {
+    "clip": "podcast-00",
+    "x": 0.85,
+    "y": 0.85,
+    "d": 0.0
+   },
+   {
+    "clip": "podcast-01",
+    "x": 0.9,
+    "y": 0.65,
+    "d": 0.25
+   },
+   {
+    "clip": "podcast-02",
+    "x": 0.875,
+    "y": 0.875,
+    "d": 0.0
+   },
+   {
+    "clip": "podcast-10",
+    "x": 1.0,
+    "y": 1.0,
+    "d": 0.0
+   },
+   {
+    "clip": "podcast-11",
+    "x": 1.0,
+    "y": 0.75,
+    "d": 0.25
+   },
+   {
+    "clip": "podcast-12",
+    "x": 1.0,
+    "y": 1.0,
+    "d": 0.0
+   }
+  ],
+  "failed_x": 0,
+  "failed_y": 0,
+  "shots_x": 207,
+  "shots_y": 207,
+  "no_frame_x": 0,
+  "no_frame_y": 0,
+  "images_x": 333,
+  "images_y": 333,
+  "cost_total_x": 2.434,
+  "cost_total_y": 1.369,
+  "speaker_x": "170/186",
+  "framing_x": "31/31",
+  "text_x": "43/43",
+  "probes_x": "90/91",
+  "thinning_action_x": 0.048,
+  "speaker_y": "166/186",
+  "framing_y": "31/31",
+  "text_y": "43/43",
+  "probes_y": "88/91",
+  "thinning_action_y": 0.048
  }
 }

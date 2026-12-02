@@ -157,9 +157,11 @@ class CallLog(BaseModel):
 
 
 class RunSettings(BaseModel):
-    arch: Literal["a", "b"] = "b"
+    """Defaults chosen by the Part 2 comparisons (2 Dec 2026): one call for all shots (A) with
+    Sonnet, Opus for the summary. Per shot (B) with Opus stays available as the quality mode."""
+    arch: Literal["a", "b"] = "a"
     frame_rule: Literal["first-middle-last", "one-per-second", "every-frame"] = "first-middle-last"
-    shot_model: str = "claude-opus-5-5"
+    shot_model: str = "claude-sonnet-5-5"
     summary_model: str = "claude-opus-5-5"
 
 

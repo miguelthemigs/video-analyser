@@ -32,8 +32,10 @@ Each paper is in `docs/source/` as a PDF and as the `.md` it was made from; read
 ## Rules
 
 - The frame number is the only clock. Seconds are derived from it. Claude never writes a time.
-- Split by shot. A video with no cuts is one shot, one Claude call. (Architecture A, one call for
-  all shots, exists only to be compared with in Part 2.)
+- Split by shot: every shot gets its own form. A video with no cuts is one shot. Since the Part 2
+  comparisons (2 Dec 2026) the default is architecture A (one Claude call for all shots) with
+  Sonnet, Opus for the summary; B (one call per shot) with Opus is the quality mode
+  (`--arch b --shot-model claude-opus-5-5`). See `docs/reports/`.
 - Every check is a yes/no rule in code. One retry, then `failed`. No AI judges another AI, and no
   AI scores a result: code scores against hand labels made by the owner from the video.
 - Every step writes its file in `runs/<run id>/`; every API call logs model, tokens, cost, time.

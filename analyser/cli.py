@@ -39,10 +39,11 @@ def main(argv: list[str] | None = None) -> int:
     sub = p.add_subparsers(dest="cmd", required=True)
     an = sub.add_parser("analyse", help="analyse one video (60 s at most)")
     an.add_argument("video")
-    an.add_argument("--arch", choices=["a", "b"], default="b")
+    an.add_argument("--arch", choices=["a", "b"], default="a",
+                    help="a: one call for all shots (default); b: one call per shot (quality mode)")
     an.add_argument("--frames", choices=["first-middle-last", "one-per-second", "every-frame"],
                     default="first-middle-last")
-    an.add_argument("--shot-model", default="claude-opus-5-5")
+    an.add_argument("--shot-model", default="claude-sonnet-5-5")
     an.add_argument("--summary-model", default="claude-opus-5-5")
     an.add_argument("--measure-only", action="store_true", help="Part 1: no Claude")
     an.add_argument("--runs", default="runs")

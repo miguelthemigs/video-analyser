@@ -11,14 +11,15 @@ from analyser.lab.truth import load_truth
 from analyser.runs import save_json
 
 OPUS, SONNET = "claude-opus-5-5", "claude-sonnet-5-5"
+_B = dict(arch="b", shot_model=OPUS, summary_model=OPUS)  # the baseline as it was run
 VARIANTS = {
-    "B": RunSettings(),
-    "B-again": RunSettings(),
-    "A": RunSettings(arch="a"),
-    "B-1fps": RunSettings(frame_rule="one-per-second"),
-    "B-every": RunSettings(frame_rule="every-frame"),
-    "B-sonnet": RunSettings(shot_model=SONNET),
-    "A-sonnet": RunSettings(arch="a", shot_model=SONNET),
+    "B": RunSettings(**_B),
+    "B-again": RunSettings(**_B),
+    "A": RunSettings(**_B | {"arch": "a"}),
+    "B-1fps": RunSettings(**_B | {"frame_rule": "one-per-second"}),
+    "B-every": RunSettings(**_B | {"frame_rule": "every-frame"}),
+    "B-sonnet": RunSettings(**_B | {"shot_model": SONNET}),
+    "A-sonnet": RunSettings(**_B | {"arch": "a", "shot_model": SONNET}),
 }
 
 
