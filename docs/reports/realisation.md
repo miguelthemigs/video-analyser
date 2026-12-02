@@ -220,12 +220,34 @@ shot" next to a picture, and when the people in that picture are a few pixels ta
 
 ### Two ways to call Claude: per shot (B) or the whole video (A)
 
-Think of a photo album with 20 photos, where every photo needs a caption.
+The difference is **what one request to Claude contains**. For the same 20-shot clip:
 
-- **B, one call per shot:** Claude gets **one photo at a time** ("here is shot 9 and what was said
-  during it; fill its form"). 20 separate requests, all sent at the same time.
-- **A, one call for the whole video:** Claude gets **the whole album at once** ("here are all 20
-  shots and what was said in each; fill 20 forms").
+**B: one call per shot.** 20 small requests, sent at the same time. Each one looks like this:
+
+```text
+INSTRUCTIONS: "You describe one shot of a short video. You see frames from this
+               shot only ... Fill the form for this shot."
+[image] [image]                                   <- shot 9's frames only
+Shot 9.  Words spoken in this shot: Hi I'm
+         Sounds: Telephone dialing
+-> Claude answers: 1 form (shot 9)
+```
+
+...then the same again for shot 10, shot 11, and so on: **20 requests, 20 answers.**
+
+**A: one call for the whole video.** 1 big request:
+
+```text
+INSTRUCTIONS: "You describe every shot of a short video. For each shot you see a
+               label 'Shot <id>' followed by its frames ... Fill one form per shot."
+Shot 1 (2 frames):  [image] [image]
+Shot 2 (3 frames):  [image] [image] [image]
+...
+Shot 20 (1 frame):  [image]                       <- all 34 frames in one request
+What is said and heard per shot:
+Shot 9.  Words spoken in this shot: Hi I'm  ...  (all 20 shots listed)
+-> Claude answers: 20 forms at once
+```
 
 Both get exactly the same frames and the same words. Only the packaging differs. One flag switches
 between them:
