@@ -111,33 +111,52 @@ Anyone can re-run every check with `uv run va lab audit`. On 2 Dec 2026 it **pas
 128 runs, $15.03 spent. Limit: Claude Code wrote the code and the reports, so git and the audit are the
 safeguards; departures from the plan are listed in *Results and Decisions*.
 
-## How the scorer works
+<div class="page-break"></div>
 
-The scorer is ordinary Python (`analyser/lab/score.py`). It never watches the video; it only compares
-two lists: what the tool wrote in its output file, and the answers the clip builder wrote.
+## How the grader works: one real clip, start to finish
 
-**Cuts (and silences, effects, beats): match, then count.**
+The grader is a small program that works like a teacher with an answer sheet. It never watches the
+video. It only puts two lists side by side: **the answer sheet** (written by the code that built the
+clip) and **the analyser's answers**, and counts what matches.
 
-| Step | What the code does | Example |
+**The clip:** `action-02`, 20 seconds of sports footage, cut into 22 shots (12 of them shorter than
+a second). Somewhere in it: a title card with **two red squares** and the text **NEXT STOP**, a
+surf shot with the text **EXIT 4**, and a voice saying **"Hi, I'm Maria, and this is the north
+beach."**
+
+**Step 1: the answer sheet is written while the clip is built.** The builder knows it cut at frame
+28, 41, 57… (21 cuts), that the title card runs from frame 194 to 224, and that "Hi" starts at a
+known frame. Nobody watched the clip to write this.
+
+**Step 2: the analyser runs**, without seeing the answer sheet, and writes its own file.
+
+**Step 3: the grader marks the cuts.** It takes each real cut and looks for the analyser's nearest
+cut. If it is within 2 frames, it is right.
+
+| | Result |
+|---|---|
+| Real cuts | 21 |
+| Found on the right frame | 19 |
+| Missed | 2 (both between two similar shots) |
+| False cuts | 0 |
+| **Cut grade** | **9.5 / 10** |
+
+**Step 4: the grader marks Claude's descriptions.** It finds the analyser's shot that covers the
+title card and reads what Claude wrote there:
+
+> *"two red squares above white bold text on a dark background" · text: "NEXT STOP" · speaker: voiceover*
+
+| Question on the answer sheet | Claude's answer | Mark |
 |---|---|---|
-| 1. Pair up | Each real cut is paired with the closest reported cut within 1 second; each can be used once | real 50 ↔ reported 51 |
-| 2. Judge each pair | Within 2 frames = right; further = late | 51 − 50 = 1 frame → right |
-| 3. Count the rest | Real cuts with no pair = missed; reported cuts with no pair = false | |
-| 4. Grade | Combine right, missed and false into one number, × 10 | 9 right, 1 false of 10 → 9.0 |
+| Colour of the squares: red? | "red" | ✓ |
+| How many: two? | "two" | ✓ |
+| Text on the card: NEXT STOP? | "NEXT STOP" | ✓ |
+| Text on the surf shot: EXIT 4? | "EXIT 4" | ✓ |
+| The name Maria in the transcript? | "Hi I'm Maria…" | ✓ |
+| Who speaks, in each of 21 shots | right in 19 | 2 ✗ |
 
-**Words: line them up like a spell-checker.** Both lists are lower-cased, punctuation removed, "7"
-turned into "seven". The code then finds the fewest changes (swap, add, delete) that turn the heard
-words into the real ones; each change is one wrong word. For matched words it also checks the start
-frame against the real one.
+Each kind of question gets its own score (texts 2/2, content 3/3, speaker 19/21), and the grade is
+their average: **Description grade = 9.7 / 10.** Cost of this clip: $0.15.
 
-**Descriptions: look for the right words in the right shot.**
-
-| Step | What the code does | Example |
-|---|---|---|
-| 1. Find the shot | Pick the analyser's shot that overlaps the built shot the most | title card, frames 194-224 |
-| 2. Clean the text | Lower-case, remove punctuation | "Three RED squares." → "three red squares" |
-| 3. Check | Is each required word there? Is the speaker the same? Is the framing in the allowed set? | "red" ✓ "three" ✓ |
-| 4. Grade | Share of checks right, × 10; a failed shot counts as wrong | 9 of 10 → 9.0 |
-
-**Deciding** (`analyser/lab/decide.py`) then compares the two options' grades clip by clip and applies
-the rule above. The scorer itself is checked by automatic tests with known answers.
+**Step 5: decide.** The same is done for the other option on the same clip, and on every other clip.
+Then the decision rule counts who won each clip (see *How a choice is decided*).
