@@ -127,3 +127,23 @@ tags. Same test clips, same truth hash; only the sounds step is re-run (local, f
 | Invented words ≤ 1 per minute | 3.7 per minute | **0** (they were all real first words, early) |
 | Effects found ≥ 70% | 3 of 18 | about 60-75%; may pass |
 | AMI meeting WER ≤ 0.30 | 0.24 | about the same (a few numbers in the meeting) |
+
+## TransNetV2 vs scdet (committed before the full run)
+
+**Why.** Part 1's failed gates (fades, dissolves, a 1-frame shot, a white flash) are where the
+research names TransNetV2 as the fallback. transnetv2-pytorch 1.0.5 (MIT, weights in the package),
+default threshold 0.5, **not tuned**. Same 35 test clips, same truth.
+
+**Disclosure.** While checking the wrapper I ran it on 5 clips (sweep, fade, dissolve, flash,
+action-02): it found the dissolve (95 vs 94), ignored the flash, placed the fade's cut 8 frames
+late, and missed 2 of 21 cuts in action-02 and 2 of 12 in the sweep. The expectation below is
+written knowing that.
+
+**Deciding number:** F1 at 2 frames on the 26 clips with at least 3 cuts, the rule as always
+(time: both local and free; cap 30 s per clip).
+
+| | Expected |
+|---|---|
+| Montages (hard cuts) | slightly below scdet (it misses some cuts between similar shots); **no clear difference or scdet better** |
+| Gates | TransNetV2 better: dissolve found, flash ignored; fade found but late; the 1-frame shot maybe |
+| Decision | scdet stays the main detector for hard cuts; TransNetV2 is added only if it wins clearly |

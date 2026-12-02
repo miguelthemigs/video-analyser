@@ -15,6 +15,7 @@ dependencies = [
     "python-dotenv>=1.2.4",
     "torch>=2.15.0",
     "transformers>=5.25.0",
+    "transnetv2-pytorch>=1.0.5",
 ]
 
 [project.scripts]
