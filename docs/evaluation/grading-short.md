@@ -101,8 +101,6 @@ Both are scored by the same code, against the same answers.
 | Editing usefulness | Can an editor work from it? (e.g. "on which frame does *harbour* start?") |
 | Understanding | Did it get what is in the clip? |
 
-<div class="page-break"></div>
-
 ## Who checks what
 
 | Rule | Checked by |
