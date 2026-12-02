@@ -23,7 +23,8 @@ Each paper is in `docs/source/` as a PDF and as the `.md` it was made from; read
 
 - One small task at a time, together with the owner. After each task: say what was built, show it
   running, and stop for the go-ahead. Never run the whole plan in one go.
-- Each part ends with a comparison on the hand-labelled clips and a report (what was built and how,
+- Each part ends with a comparison on clips whose answers are known (built by code, or labelled by a
+  public dataset) and a report (what was built and how,
   what was compared, what I learned). The expectation is committed before the comparison runs.
   A part starts only after the report of the part before is approved.
 - This is its own project. It describes what is in a video (content, speech, sound, text, shots),
@@ -37,16 +38,18 @@ Each paper is in `docs/source/` as a PDF and as the `.md` it was made from; read
   Sonnet, Opus for the summary; B (one call per shot) with Opus is the quality mode
   (`--arch b --shot-model claude-opus-5-5`). See `docs/reports/`.
 - Every check is a yes/no rule in code. One retry, then `failed`. No AI judges another AI, and no
-  AI scores a result: code scores against hand labels made by the owner from the video.
+  AI scores a result: code scores against answers built by code or taken from labelled datasets.
+  Nobody labels clips by hand.
 - Every step writes its file in `runs/<run id>/`; every API call logs model, tokens, cost, time.
 - Tests never call a paid API. A real run is always the owner's press.
 - Every part is licence-checked in `docs/licences.md` before it is installed; outside services get
   their data terms checked there too.
-- Never commit a key. `ANTHROPIC_API_KEY` (and in Part 3 `GEMINI_API_KEY`) live in `.env`;
+- Never commit a key. `ANTHROPIC_API_KEY` and `GOOGLE_AI_KEY` (Gemini, Part 3) live in `.env`;
   `.env.example` documents them.
 
 ## Commands
 
 - `uv run pytest`: the tests (`-m "not slow"` skips the ones that load local models).
 - `uv run va analyse <video>`: video in, `runs/<id>/timeline.json` out.
-- `uv run va serve`: the backend for the screens.
+- `uv run va lab audit`: checks the grading rules were kept (answers unchanged, expectations first, cost).
+- `uv run va serve`: the backend for the screens (not built yet).

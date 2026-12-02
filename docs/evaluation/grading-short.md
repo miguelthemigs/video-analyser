@@ -90,7 +90,7 @@ Example: a title card with 3 red squares and the text "NEXT STOP", over a voiceo
 **Description grade (0-10)**: the share of checks right (framing, speaker, text, content). All right → **10**;
 9 of 10 right → **9.0**. A shot Claude failed on counts as wrong.
 
-### Part 3 (next): our analyser or Gemini?
+### Part 3: our analyser or Gemini?
 
 Both are scored by the same code, against the same answers.
 

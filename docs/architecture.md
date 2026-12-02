@@ -51,7 +51,7 @@ then why each choice was made. "Measured" marks a choice settled by a graded com
 | Owner / editor | Starts a run (`va analyse <video>`), reads `timeline.json` | – |
 | Video Analyser | Measures cuts, speech, sounds and beats locally; asks Claude to describe each shot | – |
 | Anthropic API | Fills one fixed form per shot, and the summary | yes: resized frames and text, never the video |
-| Model hubs | Parakeet, PANNs and SigLIP 2 weights, downloaded once | download only |
+| Model hubs | Parakeet, PANNs and SigLIP 2 weights, downloaded once (TransNetV2 ships in its package) | download only |
 | Gemini 4 Carbon | the Part 3 comparison only | yes: the 22 test clips, then deleted |
 
 ## 2. Containers (C4 level 2)
@@ -88,7 +88,7 @@ then why each choice was made. "Measured" marks a choice settled by a graded com
 <rect x="520" y="200" width="215" height="70" rx="8" fill="#fff" stroke="#888" stroke-dasharray="5 4"/>
 <text x="627" y="224" fill="#333" text-anchor="middle" font-weight="bold">Server + screens</text>
 <text x="627" y="242" fill="#666" text-anchor="middle" font-size="11">FastAPI + React, Console &amp; Tape</text>
-<text x="627" y="257" fill="#666" text-anchor="middle" font-size="11">[planned, Part 3]</text>
+<text x="627" y="257" fill="#666" text-anchor="middle" font-size="11">[not built yet]</text>
 <line x1="174" y1="75" x2="218" y2="75" stroke="#445" stroke-width="1.5" marker-end="url(#a2)"/>
 <line x1="470" y1="100" x2="518" y2="100" stroke="#445" stroke-width="1.5" marker-end="url(#a2)"/>
 <text x="474" y="92" fill="#334" font-size="10">calls</text>
@@ -110,7 +110,7 @@ then why each choice was made. "Measured" marks a choice settled by a graded com
 | Local tools | ffmpeg, Parakeet (MLX), PANNs, librosa, SigLIP 2 | everything that measures; no network after the first download |
 | Run store | files | every step's output, frames, `timeline.json`, `run.json` with cost and time |
 | Lab | Python | builds test clips whose truth is known, scores runs, applies the decision rule |
-| Server + screens | FastAPI + React | planned for Part 3 |
+| Server + screens | FastAPI + React | not built yet (next step) |
 
 ## 3. Components of the pipeline (C4 level 3)
 
@@ -166,9 +166,9 @@ then why each choice was made. "Measured" marks a choice settled by a graded com
 | Decision | Chosen | Why | What the tests said |
 |---|---|---|---|
 | The clock | The frame number; `prepare` makes a constant-frame-rate copy; seconds only derived | Claude and tools never disagree about time | 29.97 fps clip: every found cut on the exact frame (bias 0). **Measured** |
-| Who measures | Code and small local models on every frame; Claude only describes | exactness where it matters, judgement where it is needed | Cuts on every frame beat 1 fps on 26 of 26 clips (F1 0.94 vs 0.08), for $0. **Measured** |
+| Who measures | Code and small local models on every frame; Claude only describes | exactness where it matters, judgement where it is needed | Cuts on every frame beat 1 fps on 26 of 26 clips (cut grade 9.4 vs 0.8), for $0. **Measured** |
 | Cut detector | **TransNetV2** (learned), not ffmpeg scdet | sees gradual transitions; ignores flashes and fast pans | clearly better on 26 clips (6 wins, 0 losses): action 168/173 on the right frame with 0 false cuts, vs 157 with 10 false; found the dissolve; 3.2 s vs 0.2 s per clip, free. **Measured** |
-| How Claude answers | Fixed Pydantic forms with closed lists; checked in code; one retry, then `failed` | a rule catches a wrong answer, not another model | 0 failed shots in 91 real runs (other than shots with no frame under 1 fps) |
+| How Claude answers | Fixed Pydantic forms with closed lists; checked in code; one retry, then `failed` | a rule catches a wrong answer, not another model | 0 failed shots in 109 real Claude runs (other than shots with no frame under 1 fps) |
 | Splitting | By shot: every shot gets its own form; **one call for all shots (A)** by default, one call per shot (B) as the quality mode | cuts are natural borders; one call repeats the instructions once instead of per shot | on 18 clips, no clear quality difference (B won 3, A 0, 15 ties); A 31% cheaper, a little slower (20 s vs 14 s per clip). **Measured** |
 | Frames per shot | First, middle, last (one every 3 s over 10 s), resized to fit 1280×720, near-duplicates removed with SigLIP 2 | enough to read a shot, cheap | 1 fps left 14% of shots with no frame (out); every frame cost 1.6× for the same quality. **Measured** |
 | Models | **Sonnet** for the shots, **Opus** for the summary; one setting each | lets price and quality be traded per call type | on 18 clips (with B) and 17 (with A), no clear difference; Sonnet 44% cheaper. A + Sonnet: $0.27 per minute (was $0.68), every video type under the $0.70 limit. **Measured** |
@@ -176,7 +176,7 @@ then why each choice was made. "Measured" marks a choice settled by a graded com
 | Orchestration | LangGraph: parallel edges for the five measuring tools, `Send` for the shots, reducers to collect | the graph is the workflow; parallel where nothing depends on anything | the five tools overlap in time (tested); shots run in parallel |
 | Saving | Every step writes a file; every call logs tokens, images, cost, time | a run can be followed and audited; it made the budget guard possible | the Part 2 runner stopped itself at a fixed budget |
 | Truth | A separate lab builds clips with known answers; nothing is labelled by hand or drafted from a tool's output | the tools cannot grade themselves | found its own bug (frame counter restarts) before any comparison |
-| Reference matching | Not with embeddings (Mistral embed tested locally and not adopted) | the supervisor's idea: find the closest reference clip | camera move: every embedding at chance (P@1 0.28-0.32, zoom order 0.50); optical flow 0.88 and 1.00. **Measured** |
+| Reference matching | Not with embeddings (Mistral embed tested locally and not adopted) | the supervisor's idea: find the closest reference clip | camera move: every embedding at chance (right 28-32% of the time, zoom direction 50%); optical flow right 88%, zoom direction 100%. **Measured** |
 | Local measurement vs one big model | Measure on every frame locally; Claude only describes | an editor needs exact frames | against Gemini 4 Carbon on 18 clips: timing 9.0 vs 4.1 (18-0), editing 9.0 vs 5.4 (13-2), completeness and understanding no clear difference; Gemini half the price, 4× slower, found more real sounds. **Measured** |
 | Screen | FastAPI + React, only shows | logic stays in Python | not built yet |
 
@@ -192,5 +192,6 @@ missed). Parakeet starts a sentence's first word about 0.25 s early and stretche
 merge now drops a word only when at least 80% of it is silent, so these edge words are kept. That
 timing still flows into Claude's speaker field (5 of 7 speaker errors of B + Opus on the first
 clips). PANNs finds short effects only after its threshold was lowered to 0.10 on practice clips,
-and still only 8 of 18 test effects. Next to compare: Silero VAD for speech edges.
+and still only 8 of 18 test effects; on real phone videos it found 6 of 18 sounds where Gemini found
+15. The sound step is the weakest part of the analyser and the first thing to replace.
 
