@@ -148,17 +148,41 @@ def check_shot(desc, expected_id):          # a rule in code, not another AI
 ```
 
 <div class="decision" markdown="1">
-**Decision: one Claude call for the whole video (A), not one per shot (B).** On 18 clips, B won 3,
-A won 0, and 15 were ties. 3 wins is too few to be "clearly better", so by the rule the cheaper one
-wins: **A, 31% cheaper**. A is a little slower (20 s against 14 s per clip).
+**Decision: one Claude call for the whole video (A), not one per shot (B).**
+
+*What happened.* On **15 of the 18 clips** A and B got exactly the same marks. The **3 clips B won**
+are all podcast clips, and A lost them for one reason only: in the **wide room shots** (the camera
+that films the whole meeting table, 352×288, where each person is a few pixels tall) A said
+*"voiceover"* while one of the people on screen was talking. That happened 7 times. Everything else
+(texts, colours, counts, names, framing) both got right.
+
+*Why.* B looks at one shot at a time, with that shot's words next to its frames, so it connects the
+voice to a tiny person at the table. A sees every shot in one long request and, when it cannot see
+who is talking, assumes the voice comes from off screen.
+
+*Why A still wins.* 3 clip wins out of 18 is too few to say B is *clearly* better, and A costs
+**31% less**. So by the rule set before the test, A wins. Over all 18 clips: B made 10 mistakes,
+A made 17. A is also a little slower (20 s against 14 s per clip).
 </div>
 
 <div class="decision" markdown="1">
-**Decision: Sonnet, not Opus, for the shots.** On 18 clips, Opus won 4, Sonnet 0, 14 ties: not
-clearly better, so **Sonnet, 44% cheaper**. Together, A + Sonnet costs **$0.27 per minute** of video
-instead of $0.68, and fast-cut action drops under the $0.70 limit. The price: on 17 clips it made
-13 more mistakes, 9 of them on people a few pixels tall in wide room shots. B + Opus stays available
-as a quality mode.
+**Decision: Sonnet, not Opus, for the shots.**
+
+*What happened.* On **14 of the 18 clips** Opus and Sonnet got exactly the same marks. Opus won
+**4 clips**:
+
+- **3 podcast clips:** the same wide-room-shot problem as above. Sonnet said *"voiceover"* 7 times
+  when a tiny person at the table was speaking; Opus got them right.
+- **1 action clip:** Sonnet missed the small lower-third text *"LIVE CAM 2"*. With only two texts
+  in that clip, one miss halves the text score, so the clip grade fell from 9.5 to 7.9.
+
+*Why Sonnet still wins.* 4 clip wins out of 18 is not enough to call Opus clearly better, and Sonnet
+costs **44% less**. Over all 18 clips: Opus made 10 mistakes, Sonnet 18.
+
+*What we get together.* A + Sonnet costs **$0.27 per minute** of video instead of $0.68, and fast-cut
+action drops under the $0.70 limit. The price is those extra mistakes: on 17 clips 13 more, 9 of
+them on the tiny people in wide room shots. For footage where that matters, **B + Opus stays
+available as the quality mode** (`--arch b --shot-model claude-opus-5-5`).
 </div>
 
 ## Step 7: the summary and the final file
@@ -170,7 +194,8 @@ writes the summary. `end` puts everything into `timeline.json`:
 { "video": {"frames": 515, "frame_rate": "25/1"},
   "summary": {"summary": "A fast-cut action-sports montage ...", "structure": {...}},
   "shots": [{"shot_id": 11, "start_frame": 194, "end_frame": 224,
-             "description": {"subjects": "two red squares ...", "text_on_screen": ["NEXT STOP"]}}],
+             "description": {"subjects": "two red squares ...",
+                             "text_on_screen": ["NEXT STOP"]}}],
   "transcript": [{"id": "w1", "text": "Hi", "start_frame": 177, "shots": [7]}],
   "run": {"total_cost_usd": 0.15, "total_seconds": 18.4} }
 ```
