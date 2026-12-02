@@ -7,6 +7,17 @@ built, so decisions are made by numbers and not by impression.
 **The analyser** turns a short video (up to 60 s) into one file an AI editor can read: shots, words
 with their times, sounds, and a description of each shot. Local tools measure; Claude describes.
 
+## TL;DR
+
+- **Why:** Ruud asked how we know one option beats another. Answer: a fixed grading rule, set before
+  building, so choices are made by numbers.
+- **Answers:** code builds the test clips, so it knows every cut, word and text in advance. Nobody
+  labels by hand.
+- **Grades:** code gives every clip a grade from 0 to 10. No AI grades another AI.
+- **Deciding:** an option must win enough clips (e.g. 8 of 9) to be *clearly better*; if not, **the
+  cheaper option wins**.
+- **Proof:** expectations are committed to git first; `uv run va lab audit` re-checks everything.
+
 ## The three rules
 
 | Rule | What it means |
@@ -99,3 +110,34 @@ Both are scored by the same code, against the same answers.
 Anyone can re-run every check with `uv run va lab audit`. On 2 Dec 2026 it **passed**: 7 comparisons,
 128 runs, $15.03 spent. Limit: Claude Code wrote the code and the reports, so git and the audit are the
 safeguards; departures from the plan are listed in *Results and Decisions*.
+
+## How the scorer works
+
+The scorer is ordinary Python (`analyser/lab/score.py`). It never watches the video; it only compares
+two lists: what the tool wrote in its output file, and the answers the clip builder wrote.
+
+**Cuts (and silences, effects, beats): match, then count.**
+
+| Step | What the code does | Example |
+|---|---|---|
+| 1. Pair up | Each real cut is paired with the closest reported cut within 1 second; each can be used once | real 50 ↔ reported 51 |
+| 2. Judge each pair | Within 2 frames = right; further = late | 51 − 50 = 1 frame → right |
+| 3. Count the rest | Real cuts with no pair = missed; reported cuts with no pair = false | |
+| 4. Grade | Combine right, missed and false into one number, × 10 | 9 right, 1 false of 10 → 9.0 |
+
+**Words: line them up like a spell-checker.** Both lists are lower-cased, punctuation removed, "7"
+turned into "seven". The code then finds the fewest changes (swap, add, delete) that turn the heard
+words into the real ones; each change is one wrong word. For matched words it also checks the start
+frame against the real one.
+
+**Descriptions: look for the right words in the right shot.**
+
+| Step | What the code does | Example |
+|---|---|---|
+| 1. Find the shot | Pick the analyser's shot that overlaps the built shot the most | title card, frames 194-224 |
+| 2. Clean the text | Lower-case, remove punctuation | "Three RED squares." → "three red squares" |
+| 3. Check | Is each required word there? Is the speaker the same? Is the framing in the allowed set? | "red" ✓ "three" ✓ |
+| 4. Grade | Share of checks right, × 10; a failed shot counts as wrong | 9 of 10 → 9.0 |
+
+**Deciding** (`analyser/lab/decide.py`) then compares the two options' grades clip by clip and applies
+the rule above. The scorer itself is checked by automatic tests with known answers.
