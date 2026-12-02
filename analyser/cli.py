@@ -49,11 +49,10 @@ def main(argv: list[str] | None = None) -> int:
     an.add_argument("--runs", default="runs")
     an.add_argument("--tag", default="")
     an.set_defaults(fn=cmd_analyse)
-    try:
-        from analyser.lab import cli as lab_cli
-        lab_cli.register(sub)
-    except ImportError:
-        pass
+    lab = sub.add_parser("lab", help="the lab: checks that the grading rules were kept")
+    lab_sub = lab.add_subparsers(dest="lab_cmd", required=True)
+    au = lab_sub.add_parser("audit", help="truth unchanged, expectations committed first, cost")
+    au.set_defaults(fn=lambda a: __import__("analyser.lab.audit", fromlist=["main"]).main())
     a = p.parse_args(argv)
     return a.fn(a)
 

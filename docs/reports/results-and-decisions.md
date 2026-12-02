@@ -68,7 +68,9 @@ model, MIT licence, default threshold, untuned), against scdet on the same 26 cl
 | Time per 20 s clip | 3.2 s | 0.2 s |
 
 **Verdict: TransNetV2, clearly** (6 clip wins, 0 losses, 20 ties; both free and fast). I expected
-it to be slightly worse on hard cuts; it was better. It is now the pipeline's cut step.
+it to be slightly worse on hard cuts; it was better. It is now the pipeline's cut step. (While
+checking the wrapper I ran it on 5 of the clips before committing the expectation; the expectation
+says so.)
 
 **Follow-up 2: fixing what the checks got wrong.** Three fixes, each committed before re-scoring:
 the word check now treats "7" as "seven" and "Harbor" as "harbour"; a word counts as "invented"

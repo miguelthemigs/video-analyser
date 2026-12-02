@@ -100,3 +100,31 @@ Built by code from open-licence footage, so the truth is known by construction.
 
 Part 1 used 35 clips (free). Part 2 used 9 clips, then 9 harder ones (more content checks), within a
 $15 budget.
+
+## Who checks what
+
+No person and no AI decides a result. **Code** builds the answers, **code** scores, **code** applies
+the rule, and **git** keeps the proof of order. The owner approves the decisions and can re-run every
+check with one command: `uv run va lab audit`.
+
+| Rule | Enforced by | Where |
+|---|---|---|
+| Nobody labels by hand | the test-clip builder writes each clip's answers at the moment it builds the clip | `analyser/lab/build.py` |
+| The answers are not changed later | their fingerprint (hash) is committed; the audit recomputes it | `labels/testset-manifest.json`, `va lab audit` |
+| Decide before looking | each expectation is committed to git first; the audit checks that every run started after that commit | `docs/reports/expectations.md`, `va lab audit` |
+| No AI grades another AI | the scorer is plain code that compares outputs with the answers; no model is called while scoring | `analyser/lab/score.py` |
+| Claude can only answer in a fixed form | its answer must fit a form with closed lists (e.g. framing is close-up, medium or wide); code checks it, asks once more, then marks it failed | `analyser/forms.py`, `analyser/steps/describe_*.py` |
+| The decision rule | code counts wins, runs the sign test, weighs price and applies the guard rails | `analyser/lab/decide.py` |
+| Tuning only on practice clips | thresholds are set on separate practice clips; the value and its source are written in the code | `clips/dev`, `analyser/steps/sounds.py` |
+| Cost and budget | every Claude call logs tokens, images and cost; the runner stops at the budget | `run.json` of every run |
+| The scorer itself is right | 87 automatic tests on cases with a known answer; they never call a paid API | `uv run pytest` |
+
+**The audit on 2 Dec 2026 passed:** answers unchanged; all 7 comparisons (128 runs, 3 result files)
+started after their expectation was committed; Claude cost logged $15.03.
+
+**What this cannot prevent.** The same agent (Claude Code, at the owner's direction) wrote the
+expectations, the code and the reports, so the safeguards are the git history and the audit, which
+anyone can re-run. For three comparisons the audit can only use the time a result file was last
+written, which proves less than a run's start time. Departures from the plan are listed in the
+results document rather than hidden: a 5-clip check of TransNetV2 before its expectation, guard
+rails added to the decision script after the first runs, and 3 cents over budget.
