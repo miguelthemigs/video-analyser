@@ -244,25 +244,45 @@ On real footage our cut finder held up (8 of 8 exact). Gemini split one continuo
 "shot" for every action. But Gemini found far more real sounds (15 of 18 against our 6): our sound
 tool is the weakest part of the analyser.
 
+<div class="page-break"></div>
+
 ## All results in one place
 
-| Comparison | Clips | Result | Decided |
+### Finding cuts
+
+| Compared | Clips | Result | Decided |
 |---|---|---|---|
-| Cuts: every frame vs 1 per second | 26 | 26 wins of 26 | every frame |
-| Cuts: TransNetV2 vs ffmpeg | 26 | 6 wins, 0 losses | TransNetV2 |
-| Frames: 3 chosen vs 1 per second | 9 | 1 per second fails 14% of shots | 3 chosen |
-| Frames: every frame vs 3 chosen | 2 | same grade, 1.6× the price | 3 chosen |
-| Claude: per shot (B) vs one call (A) | 18 | 3-0, 15 ties | A (cheaper) |
-| Claude: Opus vs Sonnet | 18 | 4-0, 14 ties | Sonnet (cheaper) |
-| Embeddings vs measurement | 140 | 0.32 vs 0.88 on camera moves | measurement |
-| **Ours vs Gemini: temporal accuracy** | 18 | 18-0 | **ours** |
-| **Ours vs Gemini: editing usefulness** | 18 | 13-2 | **ours** |
-| Ours vs Gemini: completeness | 18 | 6-1, 11 ties | no clear difference |
-| Ours vs Gemini: understanding | 18 | 3-6, 9 ties | no clear difference |
+| Every frame vs 1 per second | 26 | won 26 of 26 | **every frame** |
+| TransNetV2 vs ffmpeg | 26 | won 6, lost 0 | **TransNetV2** |
+
+### What Claude sees and how it is called
+
+| Compared | Clips | Result | Decided |
+|---|---|---|---|
+| 3 chosen frames vs 1 per second | 9 | 1 per second fails 14% of shots | **3 chosen** |
+| 3 chosen frames vs every frame | 2 | same grade, 1.6× the price | **3 chosen** |
+| One call per shot (B) vs one call (A) | 18 | 3-0, 15 ties | **A** (31% cheaper) |
+| Opus vs Sonnet | 18 | 4-0, 14 ties | **Sonnet** (44% cheaper) |
 
 <div class="diagram">FIG:price-quality</div>
 
 *Price against quality on the same 17 clips. Up and left is better.*
+
+### Our analyser vs Gemini
+
+| Criterion | Clips | Ours | Gemini | Decided |
+|---|---|---|---|---|
+| Timing | 18 | 9.0 | 4.1 | **ours** (18-0) |
+| Editing usefulness | 18 | 9.0 | 5.4 | **ours** (13-2) |
+| Completeness | 18 | 9.2 | 9.0 | no clear difference |
+| Understanding | 18 | 9.3 | 9.5 | no clear difference |
+
+### Side experiment
+
+| Compared | Clips | Result | Decided |
+|---|---|---|---|
+| Mistral embeddings vs plain measurement (camera moves) | 140 | right 32% vs 88% | **measurement**; Mistral not adopted |
+
 
 ## Problems found along the way
 
