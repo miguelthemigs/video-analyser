@@ -182,3 +182,38 @@ HSV histogram; movement: optical flow over time, OpenCV Farnebäck).
 **Decision rule (from the note):** only content passes → worth a later "search past runs" feature,
 nothing more; movement and colour pass → the supervisor's reference-matching idea has support;
 S-mean equals C-video everywhere → SigLIP 2 already covers it.
+
+## Part 3: our analyser vs Gemini, and real labelled videos (committed before any Part 3 run)
+
+**Budget (owner, 2 Dec):** $10 in total: Claude at most $5, Gemini at most $5. Each runner stops
+at its cap.
+
+**Systems.** Ours: the new default (TransNetV2 cuts, A + Sonnet shots, Opus summary). Gemini:
+`gemini-4-carbon` (the flagship; the "Pro" name is gone), default settings (1 frame per second),
+asked for the same outputs as ours (shots with times and the same form, every spoken word with its
+start time, sounds, summary), times in seconds, converted to frames by code.
+
+**Clips.**
+- 18 built clips (the 9 Part 2 clips and the 9 harder ones): all four criteria.
+- 8 real windows from BBC Planet Earth (episodes 1 and 2; 20 s windows starting at frames 5000,
+  20000, 40000, 60000 of each): cuts only, answers = the dataset's human shot labels.
+- 8 real Perception Test phone videos (single takes): no false cuts on all 8; sounds on the 2 that
+  have sound labels.
+- Gemini sees all 34; ours runs on all 34 (Claude only on the 18 built clips; real clips are scored
+  on cuts and sounds, which are local).
+
+**Criteria (per clip, grade 0-10), decided one by one with the usual rule:** completeness (share of
+real things found within 1 s), temporal accuracy (share of found things within tolerance),
+editing usefulness (valid items, shots tile the video, three editing questions answered by code),
+understanding (the description grade). Plus cost and time. Points: +1 per real cut only one system
+found, −1 per invented cut.
+
+| Criterion | Expected |
+|---|---|
+| Completeness | **ours clearly better** on cuts (1 frame per second misses short shots); words close; Gemini may find more sounds |
+| Temporal accuracy | **ours clearly better** (Gemini's cuts land on whole seconds) |
+| Editing usefulness | **ours better** (frame-exact items; Gemini's word times are coarser) |
+| Understanding | **no clear difference** or Gemini slightly better (it sees the whole video) |
+| Cost | Gemini cheaper per clip |
+| Real Planet Earth cuts | TransNetV2 ≥ 9 / 10; Gemini 2-5 / 10 |
+| Perception Test false cuts | ours 0-1 in total; Gemini may invent a few |

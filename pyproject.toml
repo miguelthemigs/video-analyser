@@ -37,6 +37,7 @@ line-length = 100
 
 [dependency-groups]
 dev = [
+    "google-genai>=3.6.1",
     "opencv-python-headless>=5.1.0.95",
     "pytest>=9.2.0",
     "ruff>=0.17.6",
