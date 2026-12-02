@@ -147,21 +147,31 @@ def check_shot(desc, expected_id):          # a rule in code, not another AI
     if not desc.action.strip():     return "empty action"
 ```
 
-### What Claude actually sees
+### What Claude actually sees: one clip, start to finish
 
-Claude never watches the video and never hears the audio. It sees **a few still frames per shot**
-and **reads text that the local tools wrote**. For the 20-second clip `action-02`:
+Claude never watches the video and never hears the audio. It looks at **a few still frames** and
+**reads text that the local tools wrote**. Here is everything that happens to one real 20-second clip
+(`action-02`: sports footage, a title card with two red squares and "NEXT STOP", a voice saying
+"Hi, I'm Maria, and this is the north beach").
 
-| Call | Model | What goes in | What comes out |
-|---|---|---|---|
-| 1. Shots | Sonnet | for each of the 20 shots: 1-3 still frames (**34 images**), plus that shot's spoken words (from Parakeet) and sounds (from PANNs), as text | one form per shot |
-| 2. Summary | Opus | **text only**: every shot form, the full transcript, the sounds | summary, structure, locations |
+**1. The local tools measure first** (on the Mac, free):
 
-What call 1 looks like (shortened):
+| Tool | What it wrote down for this clip |
+|---|---|
+| TransNetV2 | 19 cuts, so **20 shots** |
+| Parakeet | the words *"Hi I'm Maria and this is the North"*, each with its frame |
+| PANNs | sounds: *"Telephone dialing"* at frame 160 |
+
+**2. Code picks the still frames.** First, middle and last frame of each shot, near-duplicates
+removed, resized. The title card does not move, so it keeps **1** frame; a moving shot keeps up to 3.
+For the whole clip: **34 images for 20 shots**.
+
+**3. Call 1: the shots (Sonnet).** One request, with every shot's frames and, as text, what was said
+and heard in that shot:
 
 ```text
-Shot 9 (2 frames):  [image] [image]
-Shot 10 (1 frame):  [image]
+Shot 9 (2 frames):   [image] [image]
+Shot 10 (1 frame):   [image]                       <- the title card
 ...
 Shot 9.   Words spoken in this shot: Hi I'm
           Sounds: Telephone dialing
@@ -169,7 +179,42 @@ Shot 10.  Words spoken in this shot: I'm Maria and
           Sounds: (none detected)
 ```
 
-This explains the main weakness: Claude cannot *hear* who speaks. It reads "words spoken in this
+What Claude sent back for shot 10, one form per shot, checked by code:
+
+```json
+{ "shot_id": 10, "location": "plain dark title card",
+  "subjects": "two red squares above white text on a dark background",
+  "action": "A static title card is shown.", "framing": "close-up",
+  "text_on_screen": ["NEXT STOP"], "speaker": "voiceover" }
+```
+
+**4. Call 2: the summary (Opus). Text only, no images.** Opus reads every shot form, the words and
+the sounds:
+
+```text
+shot 1: location: open bay with forested hills; subjects: one kitesurfer ...
+shot 2: location: grassy dirt bike trail; subjects: first-person mountain bike ...
+...
+What is said: Hi I'm Maria and this is the North
+Sounds: Telephone, Telephone dialing
+```
+
+and writes the summary:
+
+> *"A fast-cut action sports montage that intercuts four settings: kitesurfers ... surfers ...
+> first-person mountain biking ... and a street skate ramp event ... A 'NEXT STOP' title card appears
+> partway through, and a voiceover says, 'Hi I'm Maria and this is the North.'"*
+
+**5. Code builds `timeline.json`.** Every time in it comes from the local tools, never from Claude.
+
+| | Call 1: shots | Call 2: summary |
+|---|---|---|
+| Model | Sonnet | Opus |
+| Sees images? | **yes**, 34 still frames | **no**, text only |
+| Hears audio? | **no**, it reads Parakeet's words and PANNs' sounds | no |
+| Gives back | one form per shot | summary, structure, locations |
+
+This also explains the main weakness: Claude cannot *hear* who speaks. It reads "words spoken in this
 shot" next to a picture, and when the people in that picture are a few pixels tall, it guesses
 "voiceover".
 
@@ -219,11 +264,11 @@ writes the summary. `end` puts everything into `timeline.json`:
 ```json
 { "video": {"frames": 515, "frame_rate": "25/1"},
   "summary": {"summary": "A fast-cut action-sports montage ...", "structure": {...}},
-  "shots": [{"shot_id": 11, "start_frame": 194, "end_frame": 224,
+  "shots": [{"shot_id": 10, "start_frame": 194, "end_frame": 224,
              "description": {"subjects": "two red squares ...",
                              "text_on_screen": ["NEXT STOP"]}}],
-  "transcript": [{"id": "w1", "text": "Hi", "start_frame": 168, "shots": [10]}],
-  "run": {"total_cost_usd": 0.15, "total_seconds": 32.8} }
+  "transcript": [{"id": "w1", "text": "Hi", "start_frame": 168, "shots": [9]}],
+  "run": {"total_cost_usd": 0.14, "total_seconds": 31.9} }
 ```
 
 <div class="page-break"></div>
