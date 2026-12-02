@@ -50,14 +50,19 @@ def cut_strip(clip: str) -> str:
 
 def price_quality() -> str:
     import statistics as st
-    rows = json.loads(Path("docs/reports/data/part2-scores.json").read_text())
+    rows = []
+    for f in ("part2-scores.json", "part2-hard-scores.json", "part2-asonnet-scores.json"):
+        rows += json.loads(Path(f"docs/reports/data/{f}").read_text())
+    common = {r["clip"] for r in rows if r["variant"] == "A-sonnet"}
+    secs = lambda r: 15.0 if r["clip"].endswith(("10", "11", "12")) else 20.0  # noqa: E731
+    names = {"B": ("B + Opus (old default)", "#1f6fb2"), "A": ("A + Opus", "#7c3aed"),
+             "B-sonnet": ("B + Sonnet", "#2f855a"), "A-sonnet": ("A + Sonnet (new default)", "#b45309"),
+             "B-1fps": ("1 frame/s (out: 14% of shots failed)", "#9ca3af")}
     pts = []
-    names = {"B": ("B · Opus · 3 frames (design)", "#1f6fb2"), "A": ("A · one call", "#7c3aed"),
-             "B-1fps": ("1 frame/s (14% shots failed)", "#c2410c"),
-             "B-sonnet": ("Sonnet for shots", "#2f855a")}
     for v, (label, col) in names.items():
-        rs = [r for r in rows if r["variant"] == v]
-        pts.append((label, col, st.median(r["cost_usd"] * 3 for r in rs), st.mean(r["d"] for r in rs)))
+        rs = [r for r in rows if r["variant"] == v and (r["clip"] in common or v == "B-1fps")]
+        pts.append((v, label, col, st.median(r["cost_usd"] / secs(r) * 60 for r in rs),
+                    st.mean(r["d"] for r in rs)))
     W, H, L, B, T = 720, 300, 60, 40, 20
     x0, x1, y0, y1 = 0.0, 0.9, 0.90, 1.0
     X = lambda c: L + (W - L - 20) * (c - x0) / (x1 - x0)  # noqa: E731
@@ -65,7 +70,7 @@ def price_quality() -> str:
     s = [f'<svg viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg" '
          f'font-family="Helvetica, Arial, sans-serif" font-size="11">']
     s.append(f'<rect x="{X(0.70):.1f}" y="{T}" width="{X(x1) - X(0.70):.1f}" height="{H - T - B}" fill="#fee2e2"/>')
-    s.append(f'<text x="{X(0.70) + 4:.1f}" y="{T + 14}" fill="#b91c1c">over NFR-4 ($0.70 per 60 s)</text>')
+    s.append(f'<text x="{X(0.70) + 4:.1f}" y="{H - B - 8}" fill="#b91c1c">over the limit ($0.70 / min)</text>')
     s.append(f'<line x1="{L}" y1="{H - B}" x2="{W - 20}" y2="{H - B}" stroke="#333"/>')
     s.append(f'<line x1="{L}" y1="{T}" x2="{L}" y2="{H - B}" stroke="#333"/>')
     for c in (0.0, 0.2, 0.4, 0.6, 0.8):
@@ -73,13 +78,14 @@ def price_quality() -> str:
     for d in (0.90, 0.95, 1.0):
         s.append(f'<text x="{L - 6}" y="{Y(d) + 4:.1f}" text-anchor="end" fill="#555">{d:.2f}</text>')
         s.append(f'<line x1="{L}" y1="{Y(d):.1f}" x2="{W - 20}" y2="{Y(d):.1f}" stroke="#eee"/>')
-    s.append(f'<text x="{(L + W) / 2}" y="{H - 6}" text-anchor="middle" fill="#333">median cost per 60 s of video (Claude)</text>')
+    s.append(f'<text x="{(L + W) / 2}" y="{H - 6}" text-anchor="middle" fill="#333">Claude cost per minute of video (median)</text>')
     s.append(f'<text x="14" y="{(T + H - B) / 2}" fill="#333" transform="rotate(-90 14 {(T + H - B) / 2})" text-anchor="middle">quality D (mean)</text>')
-    offs = {"B": (-8, -10, "end"), "A": (10, 4, "start"), "B-1fps": (10, 14, "start"), "B-sonnet": (10, 4, "start")}
-    for (label, col, c, d), v in zip(pts, names):
+    offs = {"B": (-10, -10, "end"), "A": (-10, -8, "end"), "B-sonnet": (10, 14, "start"),
+            "A-sonnet": (10, 4, "start"), "B-1fps": (-10, -26, "end")}
+    for v, label, col, c, d in pts:
         dx, dy, anc = offs[v]
         s.append(f'<circle cx="{X(c):.1f}" cy="{Y(d):.1f}" r="7" fill="{col}"/>')
-        s.append(f'<text x="{X(c) + dx:.1f}" y="{Y(d) + dy:.1f}" fill="{col}" text-anchor="{anc}" font-weight="bold">{label} (${c:.2f}, {d:.3f})</text>')
+        s.append(f'<text x="{X(c) + dx:.1f}" y="{Y(d) + dy:.1f}" fill="{col}" text-anchor="{anc}" font-weight="bold">{label}: ${c:.2f}, {d:.3f}</text>')
     s.append("</svg>")
     return "".join(s)
 

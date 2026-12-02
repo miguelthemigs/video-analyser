@@ -1,0 +1,123 @@
+# Video Analyser: Results and Decisions
+
+**In one paragraph.** The Video Analyser turns a short video into `timeline.json`: shots, words
+with their times, sounds, and a description of each shot. We built it, then settled every design
+choice by a measured comparison, graded by code against test clips whose answers were known in
+advance (see *How We Grade*). This document gives each comparison, its result, and the decision
+taken. Parts 1 and 2 are done; Part 3 (comparing with Gemini) is next.
+
+## The decisions
+
+| Choice | Decision | Why, in one line |
+|---|---|---|
+| How cuts are found | **Every frame, on the Mac** (ffmpeg) | won 26 of 26 clips against 1 frame per second, and costs nothing |
+| Which frames Claude sees | **First, middle and last of each shot** (near-duplicates removed) | 1 per second left 14% of shots unseen; every frame cost 1.6× for the same quality |
+| How Claude is called | **A: one call for the whole video** | no clear quality difference on 18 clips, 31% cheaper |
+| Which model describes shots | **Sonnet** | no clear quality difference on 18 clips, 44% cheaper |
+| Which model writes the summary | **Opus** (unchanged) | not compared |
+| Quality mode | **B + Opus** kept as an option (`--arch b --shot-model claude-opus-5-5`) | the few clips that did differ all favoured it |
+
+**The result of these choices**, on the same 17 clips:
+
+| | Old default (B + Opus) | **New default (A + Sonnet)** |
+|---|---|---|
+| Quality D (mean) | 0.987 | 0.932 |
+| Claude cost per minute of video (median) | $0.68 | **$0.27** (−60%) |
+| Cost per minute, fast-cut action | $1.29 (over the $0.70 limit) | **$0.46** (under) |
+| Time per 20 s clip | 14 s | 20 s |
+
+Total Claude spend for all comparisons: **$15.03 for 91 runs** (3 cents over the $15 budget: the
+budget guard checks before each run, so the last run went past it).
+
+## Part 1: Measure (local tools, $0)
+
+**Compared:** finding cuts by looking at **every frame** vs **1 frame per second** (how Gemini
+looks), on 26 clips with cuts. **Deciding number:** F1 at 2 frames.
+
+<div class="diagram">FIG:cuts-action-02</div>
+
+*One action clip with 21 shots. Every frame finds 20 of 21 cuts on the exact frame. At 1 frame per
+second most cuts are late or merged, and 5 of the 12 shots under 1 s are never seen (yellow).*
+
+| | Podcast | Action | Animation |
+|---|---|---|---|
+| Every frame: cuts on the right frame | **41 of 41** | **157 of 173** | **96 of 104** |
+| 1 fps: cuts on the right frame | 3 of 41 | 5 of 173 | 12 of 104 |
+| 1 fps: cuts found at all (within 1 s) | 40 of 41 | 34 of 173 | 55 of 104 |
+| Shots under 1 s that 1 fps never sees | – | 40 of 107 | 11 of 37 |
+
+**Verdict: every frame, clearly** (26 wins of 26, 18 needed; mean F1 0.94 vs 0.08). Price is not a
+trade-off here: it runs on the Mac in 0.2 s per clip.
+
+**The measuring tools' own checks.** Passed: no false cuts on single takes and pans; the frame
+clock exact on a 29.97 fps clip; silences of 0.3-2 s; speech on the real meeting (word error rate
+0.24, 96% of words on time). Failed: fades, dissolves and 1-frame shots (the cut detector sees hard
+cuts only); a white flash counted as two cuts; short sound effects (found 3 of 18); one click track.
+
+## Part 2: Describe (Claude)
+
+Each comparison changed one thing. **Deciding number:** D, the share of description checks right
+per clip (framing, who speaks, burned-in text, content such as "3 red squares" or "a bike").
+
+<div class="diagram">FIG:price-quality</div>
+
+*Price against quality on the same 17 clips (1 frame/s: the first 9 only). Up and left is better.
+The cheaper settings sit lower, but on too few clips to be "clearly" worse. B + Opus costs $1.29 per
+minute on fast-cut action, over the limit; A + Sonnet costs $0.46.*
+
+| # | We compared | Clips (won / won / tie) | Cost per clip | Verdict by the rule |
+|---|---|---|---|---|
+| 1 | The same run twice | identical D on 9 of 9 | – | Claude is stable; the 5-point margin stands |
+| 2 | 3 frames vs **1 per second** | 0 / 0 / 9 | $0.23 vs $0.19 | **3 frames**: 1 per second fails 14% of shots (limit 5%) |
+| 3 | 3 frames vs **every frame** (2 action clips) | 0 / 0 / 2 | $0.43 vs $0.69 | **3 frames**: same quality, 1.6× the price |
+| 4 | **B** (per shot) vs **A** (one call), 18 clips | B 3 / A 0 / 15 | $0.21 vs $0.14 | **A**: no clear difference, cheaper |
+| 5 | **Opus** vs **Sonnet** (with B), 18 clips | Opus 4 / 0 / 14 | $0.21 vs $0.12 | **Sonnet**: no clear difference, cheaper |
+| 6 | **A + Opus** vs **A + Sonnet**, 17 clips | Opus 2 / 0 / 15 | $0.15 vs $0.08 | **Sonnet**: no clear difference, cheaper |
+
+**How 4-6 were decided.** The first 9 clips were too easy: the old default scored 0.95-1.0 on all
+of them, so nothing could separate. We built 9 harder clips (two title cards with up to 5 squares,
+more texts, and a content check on every action shot, such as "the bike take must be described as
+a bike") and committed to deciding on all 18 together. The harder clips **also** ended in ties: all
+settings passed almost every check. Every clip that did differ favoured Opus or B, but never enough
+clips to pass the 5-win line, so by the rule the cheaper option wins. Comparison 6 checked the
+combination before adopting it, as the grading order requires.
+
+**Where the cheap setting is weaker.** Against the old default it makes 13 more mistakes over 17
+clips. 9 are on the podcast's wide room shots: who speaks there, and counting the four people (a few
+pixels tall at 352×288). The other 4 are on action clips: 3 speaker labels and 1 content check.
+
+## What we learned
+
+1. **What 1 fps loses is sampling, not intelligence.** It still finds 98% of the podcast's cuts
+   (half a second late) but only 20% of the action cuts. Measuring every frame locally is free; we
+   pay only for the 3 frames per shot Claude sees.
+2. **More frames is not better.** Every frame cost 1.6× for no gain; 1 per second dropped shots.
+   Three chosen frames per shot is the right point on the price-quality curve.
+3. **Cost follows the number of shots, not the length.** A 20 s action clip with 22 shots cost
+   $0.42 with B + Opus, a podcast $0.06. A + Sonnet brings every type under the limit.
+4. **Claude believes the measurements it is given.** On the first 9 clips, 5 of the old default's 7 speaker errors came
+   from the speech model starting a sentence's first word 0.25 s early, so the word was given to the
+   shot before, and Claude called that shot "voiceover".
+5. **A test must be hard enough to separate.** Even the harder clips were mostly solved by every
+   setting. "Not shown to be worse" is all 18 clips can say; harder checks (small objects, counts,
+   small text, actions) are needed before trusting the cheap setting on difficult footage.
+
+## Problems found along the way
+
+| Problem | What was done |
+|---|---|
+| Joining shots from different sources restarted ffmpeg's frame counter, so texts landed on the wrong shot | caught by a frame-count check and contact sheets before any comparison; fixed |
+| The cut detector missed a red→green cut (same brightness) | a real limit, noted |
+| The speech model writes "7" for "seven" and starts first words early; the "invented words" check counted those | reported as scored; scorer fixes listed for Part 3 |
+| Sending every frame to the frame extractor ran ffmpeg out of memory | frames are now selected as ranges |
+| My first Part 2 decision script left out the guard rails | added before deciding; it changed one verdict (1 per second is out) |
+
+## Next: Part 3
+
+1. Scorer fixes: numbers and spellings in the word check; "invented" counts only unmatched words;
+   sound thresholds tuned on practice clips.
+2. **Gemini Pro** on the same clips, graded on the four criteria (completeness, temporal accuracy,
+   editing usefulness, understanding) and the point system; our side runs the new default.
+3. The **Mistral** embedding proof of concept (runs locally, $0).
+4. **TransNetV2** against the current cut detector on fades, dissolves and 1-frame shots.
+5. The server and the four screens.
