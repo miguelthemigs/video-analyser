@@ -49,8 +49,8 @@ then why each choice was made. "Measured" marks a choice settled by a graded com
 | Element | Role | Crosses the Mac's edge? |
 |---|---|---|
 | Owner / editor | Starts a run (`va analyse <video>`), reads `timeline.json` | – |
-| Video Analyser | Measures cuts, speech, sounds and beats locally; asks Claude to describe each shot | – |
-| Anthropic API | Fills one fixed form per shot, and the summary | yes: resized frames and text, never the video |
+| Video Analyser | Measures cuts, speech, sounds and beats locally; asks Claude, in one call, to describe every shot | – |
+| Anthropic API | One call fills a fixed form for every shot; a second call writes the summary | yes: resized frames and text, never the video |
 | Model hubs | Parakeet, PANNs and SigLIP 2 weights, downloaded once (TransNetV2 ships in its package) | download only |
 | Gemini 4 Carbon | the Part 3 comparison only | yes: the 22 test clips, then deleted |
 
@@ -115,7 +115,7 @@ then why each choice was made. "Measured" marks a choice settled by a graded com
 ## 3. Components of the pipeline (C4 level 3)
 
 <div class="diagram">
-<svg viewBox="0 0 760 390" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="12">
+<svg viewBox="0 0 760 400" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="12">
 <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#445"/></marker></defs>
 <g text-anchor="middle">
 <rect x="315" y="10" width="130" height="36" rx="6" fill="#334155"/><text x="380" y="33" fill="#fff" font-weight="bold">prepare</text>
@@ -126,23 +126,23 @@ then why each choice was made. "Measured" marks a choice settled by a graded com
 <rect x="610" y="80" width="138" height="46" rx="6" fill="#2f855a"/><text x="679" y="100" fill="#fff" font-weight="bold">beats</text><text x="679" y="116" fill="#e6ffe6" font-size="10">librosa: beats, tempo</text>
 <rect x="290" y="160" width="180" height="46" rx="6" fill="#334155"/><text x="380" y="180" fill="#fff" font-weight="bold">merge</text><text x="380" y="196" fill="#e2e8f0" font-size="10">shots = spine; words, sounds placed</text>
 <rect x="290" y="232" width="180" height="46" rx="6" fill="#334155"/><text x="380" y="252" fill="#fff" font-weight="bold">frames</text><text x="380" y="268" fill="#e2e8f0" font-size="10">rule + SigLIP 2 de-duplication</text>
-<rect x="60" y="306" width="125" height="40" rx="6" fill="#fff" stroke="#1f6fb2" stroke-dasharray="4 3"/><text x="122" y="331" fill="#1f6fb2" font-size="11">describe_shot 1</text>
-<rect x="195" y="306" width="125" height="40" rx="6" fill="#fff" stroke="#1f6fb2" stroke-dasharray="4 3"/><text x="257" y="331" fill="#1f6fb2" font-size="11">describe_shot 2</text>
-<rect x="330" y="306" width="125" height="40" rx="6" fill="#fff" stroke="#1f6fb2" stroke-dasharray="4 3"/><text x="392" y="331" fill="#1f6fb2" font-size="11">describe_shot N</text>
-<rect x="520" y="306" width="125" height="40" rx="6" fill="#1f6fb2"/><text x="582" y="324" fill="#fff" font-size="11" font-weight="bold">describe_all</text><text x="582" y="338" fill="#dff" font-size="9">A, Sonnet (default)</text>
-<rect x="660" y="232" width="90" height="46" rx="6" fill="#1f6fb2"/><text x="705" y="252" fill="#fff" font-weight="bold">summary</text><text x="705" y="268" fill="#dff" font-size="10">text only</text>
-<rect x="660" y="330" width="90" height="40" rx="6" fill="#334155"/><text x="705" y="348" fill="#fff" font-weight="bold">end</text><text x="705" y="362" fill="#e2e8f0" font-size="9">timeline.json</text>
+<rect x="290" y="306" width="180" height="46" rx="6" fill="#1f6fb2"/><text x="380" y="326" fill="#fff" font-weight="bold">describe_all</text><text x="380" y="342" fill="#dff" font-size="10">one Claude call, all shots (Sonnet)</text>
+<rect x="30" y="306" width="200" height="46" rx="6" fill="#fff" stroke="#1f6fb2" stroke-dasharray="4 3"/><text x="130" y="326" fill="#1f6fb2" font-size="11" font-weight="bold">describe_shot × N</text><text x="130" y="342" fill="#1f6fb2" font-size="10">quality mode: one call per shot</text>
+<rect x="522" y="306" width="110" height="46" rx="6" fill="#1f6fb2"/><text x="577" y="326" fill="#fff" font-weight="bold">summary</text><text x="577" y="342" fill="#dff" font-size="10">Opus, text only</text>
+<rect x="652" y="306" width="98" height="46" rx="6" fill="#334155"/><text x="701" y="326" fill="#fff" font-weight="bold">end</text><text x="701" y="342" fill="#e2e8f0" font-size="10">timeline.json</text>
 </g>
 <g stroke="#445" stroke-width="1.3" fill="none" marker-end="url(#a3)">
 <line x1="350" y1="46" x2="85" y2="78"/><line x1="365" y1="46" x2="232" y2="78"/><line x1="380" y1="46" x2="379" y2="78"/><line x1="395" y1="46" x2="525" y2="78"/><line x1="410" y1="46" x2="672" y2="78"/>
 <line x1="79" y1="126" x2="305" y2="158"/><line x1="229" y1="126" x2="345" y2="158"/><line x1="379" y1="126" x2="380" y2="158"/><line x1="529" y1="126" x2="415" y2="158"/><line x1="679" y1="126" x2="455" y2="158"/>
 <line x1="380" y1="206" x2="380" y2="230"/>
-<line x1="330" y1="278" x2="125" y2="304" stroke-dasharray="4 3"/><line x1="360" y1="278" x2="258" y2="304" stroke-dasharray="4 3"/><line x1="390" y1="278" x2="392" y2="304" stroke-dasharray="4 3"/><line x1="440" y1="278" x2="575" y2="304"/>
-<line x1="455" y1="320" x2="658" y2="262" stroke-dasharray="4 3"/><line x1="645" y1="315" x2="670" y2="280"/>
-<line x1="705" y1="278" x2="705" y2="328"/>
+<line x1="380" y1="278" x2="380" y2="304"/>
+<line x1="300" y1="270" x2="160" y2="304" stroke-dasharray="4 3"/>
+<line x1="470" y1="329" x2="520" y2="329"/>
+<line x1="632" y1="329" x2="650" y2="329"/>
+<path d="M130 352 L130 372 L577 372 L577 355" stroke-dasharray="4 3"/>
 </g>
 <text x="460" y="26" fill="#2f855a" font-size="10">five at the same time; merge waits for all</text>
-<text x="60" y="372" fill="#1f6fb2" font-size="10">dashed: B, one Claude call per shot in parallel (LangGraph Send), the quality mode with Opus</text>
+<text x="30" y="392" fill="#1f6fb2" font-size="10">solid: the default path. dashed: the quality mode, one Claude call per shot in parallel (LangGraph Send), with Opus; chosen per run</text>
 </svg>
 </div>
 
@@ -156,8 +156,8 @@ then why each choice was made. "Measured" marks a choice settled by a graded com
 | beats | librosa | audio → beat frames, tempo | `beats.json` |
 | merge | code | the five → shots as the spine, each word, sound and beat placed in its shot; a word ≥ 80% inside silence is dropped | `merged.json` |
 | frames | code + SigLIP 2 | per shot: the frames Claude sees, resized to fit 1280×720, near-duplicates (cosine ≥ 0.95) removed | `frames/`, `frames.json` |
-| describe_all (default) | Claude Sonnet | every shot's frames, each labelled "Shot N", + what is said and heard per shot → one `ShotDescription` per shot; checked in code, one retry for the shots that failed, then `failed` | `shots/all.json`, `shots/shot-N.json` |
-| describe_shot (quality mode) | Claude Opus | one call per shot, in parallel: the same form, the same checks | `shots/shot-N.json` |
+| describe_all (the default) | Claude Sonnet | every shot's frames, each labelled "Shot N", + what is said and heard per shot → one `ShotDescription` per shot; checked in code, one retry for the shots that failed, then `failed` | `shots/all.json`, `shots/shot-N.json` |
+| describe_shot (quality mode, optional) | Claude Opus | only when chosen for a run: one call per shot, in parallel, the same form and checks | `shots/shot-N.json` |
 | summary | Claude | all shot forms + transcript + sounds (text only) → summary, structure, locations | `summary.json` |
 | end | code | the State → `timeline.json`, `run.json` | |
 
@@ -173,7 +173,7 @@ then why each choice was made. "Measured" marks a choice settled by a graded com
 | Frames per shot | First, middle, last (one every 3 s over 10 s), resized to fit 1280×720, near-duplicates removed with SigLIP 2 | enough to read a shot, cheap | 1 fps left 14% of shots with no frame (out); every frame cost 1.6× for the same quality. **Measured** |
 | Models | **Sonnet** for the shots, **Opus** for the summary; one setting each | lets price and quality be traded per call type | on 18 clips (with B) and 17 (with A), no clear difference; Sonnet 44% cheaper. A + Sonnet: $0.27 per minute (was $0.68), every video type under the $0.70 limit. **Measured** |
 | Effort | "medium" for every call, no server-side model fallback | a fair comparison needs the same settings and no silent switch | – |
-| Orchestration | LangGraph: parallel edges for the five measuring tools, `Send` for the shots, reducers to collect | the graph is the workflow; parallel where nothing depends on anything | the five tools overlap in time (tested); shots run in parallel |
+| Orchestration | LangGraph: parallel edges for the five measuring tools; one `describe_all` step by default, `Send` for the per-shot quality mode; reducers to collect | the graph is the workflow; parallel where nothing depends on anything | the five tools overlap in time (tested); in quality mode the shot calls run in parallel |
 | Saving | Every step writes a file; every call logs tokens, images, cost, time | a run can be followed and audited; it made the budget guard possible | the Part 2 runner stopped itself at a fixed budget |
 | Truth | A separate lab builds clips with known answers; nothing is labelled by hand or drafted from a tool's output | the tools cannot grade themselves | found its own bug (frame counter restarts) before any comparison |
 | Reference matching | Not with embeddings (Mistral embed tested locally and not adopted) | the supervisor's idea: find the closest reference clip | camera move: every embedding at chance (right 28-32% of the time, zoom direction 50%); optical flow right 88%, zoom direction 100%. **Measured** |
