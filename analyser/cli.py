@@ -49,7 +49,12 @@ def main(argv: list[str] | None = None) -> int:
     an.add_argument("--runs", default="runs")
     an.add_argument("--tag", default="")
     an.set_defaults(fn=cmd_analyse)
-    lab = sub.add_parser("lab", help="the lab: checks that the grading rules were kept")
+    sv = sub.add_parser("serve", help="the backend and the screens, on http://127.0.0.1:8765")
+    sv.add_argument("--port", type=int, default=8765)
+    sv.add_argument("--runs", default="runs")
+    sv.set_defaults(fn=lambda a: __import__("analyser.server", fromlist=["main"]).main(
+        port=a.port, runs=a.runs))
+    lab = sub.add_parser("lab",help="the lab: checks that the grading rules were kept")
     lab_sub = lab.add_subparsers(dest="lab_cmd", required=True)
     au = lab_sub.add_parser("audit", help="truth unchanged, expectations committed first, cost")
     au.set_defaults(fn=lambda a: __import__("analyser.lab.audit", fromlist=["main"]).main())

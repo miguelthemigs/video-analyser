@@ -23,6 +23,11 @@ metadata and the model cards; "to verify" marks what was not read at the source.
 | LangGraph | 1.2.25 | MIT | – | https://github.com/langchain-ai/langgraph |
 | anthropic (Python SDK) | 2.16.0 | Apache-2.0 | – | https://github.com/anthropics/anthropic-sdk-python |
 | pydantic, numpy, soundfile, pillow, python-dotenv | – | MIT / BSD / MIT-CMU / BSD | – | package metadata |
+| FastAPI / Starlette (backend for the screens) | 0.165.0 / 1.10.0 | MIT / BSD-3-Clause | – | https://github.com/fastapi/fastapi |
+| uvicorn / python-multipart | 0.55.0 / 0.0.34 | BSD-3-Clause / Apache-2.0 | – | package metadata |
+| React / react-dom (screens) | 18.3.1 | MIT | – | https://github.com/facebook/react |
+| Vite, @vitejs/plugin-react, TypeScript (build only) | 6.3.5 / 4.5.2 / 5.8.3 | MIT / MIT / Apache-2.0 | – | package metadata |
+| Fonts: Bodoni Moda, Jost, Michroma, Martian Mono (Google Fonts) | – | SIL Open Font License 1.1 | – | https://fonts.google.com |
 
 ## Outside services
 

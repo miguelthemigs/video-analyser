@@ -193,12 +193,22 @@ def build_graph(steps: Steps | None = None, claude: Any = None):
 
 
 def run(video: Path, run_dir: Path, settings: RunSettings, claude=None, steps: Steps | None = None,
-        describe: bool = True) -> dict:
+        describe: bool = True, on_task: Callable[[dict, float], None] | None = None) -> dict:
+    """on_task, if given, is called with each LangGraph task as it starts and as it finishes
+    (the screens show the steps live from it) and the run's start time."""
     graph = build_graph(steps, claude)
     state = {"run_dir": str(run_dir), "source": str(video), "t0": time.time(),
              "settings": settings.model_dump(), "describe": describe and claude is not None}
     try:
-        return graph.invoke(state)
+        if on_task is None:
+            return graph.invoke(state)
+        final = state
+        for mode, chunk in graph.stream(state, stream_mode=["tasks", "values"]):
+            if mode == "values":
+                final = chunk
+            else:
+                on_task(chunk, state["t0"])
+        return final
     except StepFailed as e:
         save_json(run_dir, "run.json", {"status": "failed", "failed_step": e.step,
                                         "reason": e.reason, "settings": settings.model_dump(),

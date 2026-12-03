@@ -5,6 +5,7 @@ description = "Turns a short video into one timeline.json that Claude can read"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "anthropic>=2.16.0",
+    "fastapi>=0.165.0",
     "langgraph>=1.2.25",
     "librosa>=1.0.1",
     "numpy>=2.5.5",
@@ -13,9 +14,11 @@ dependencies = [
     "pillow>=13.0.0",
     "pydantic>=2.14.4",
     "python-dotenv>=1.2.4",
+    "python-multipart>=0.0.34",
     "torch>=2.15.0",
     "transformers>=5.25.0",
     "transnetv2-pytorch>=1.0.5",
+    "uvicorn>=0.55.0",
 ]
 
 [project.scripts]

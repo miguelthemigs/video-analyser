@@ -52,4 +52,6 @@ Each paper is in `docs/source/` as a PDF and as the `.md` it was made from; read
 - `uv run pytest`: the tests (`-m "not slow"` skips the ones that load local models).
 - `uv run va analyse <video>`: video in, `runs/<id>/timeline.json` out.
 - `uv run va lab audit`: checks the grading rules were kept (answers unchanged, expectations first, cost).
-- `uv run va serve`: the backend for the screens (not built yet).
+- `uv run va serve`: the backend and the screens on http://127.0.0.1:8765 (build `web/` first:
+  `cd web && npm install && npm run build`). After changing `analyser/forms.py`, run
+  `uv run python -m analyser.typegen` (a test fails if `web/src/types.ts` drifts).
