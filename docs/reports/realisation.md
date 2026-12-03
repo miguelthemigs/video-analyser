@@ -394,10 +394,16 @@ right   = closest.property == clip.property               # e.g. both "zoom in"
 
 <div class="diagram">FIG:embed-results</div>
 
+**How to read this chart.** Each bar answers: *when the method picks "the clip most like this one",
+does that clip have the same property?* For every test clip (e.g. *surf zoom in*), the method finds
+the closest clip among those made from the other 9 stills, and code checks if it is also a *zoom in*.
+Right → counts; wrong → does not. The bar is how many were right, out of 10. With 5 camera moves,
+blind guessing would score **2**.
+
 **What happened.**
 
 - **What is shown:** every method got every clip right (10 / 10). Too easy to separate them.
-- **Camera move:** every embedding, Mistral's video model included, was at chance (about 3 / 10).
+- **Camera move:** every embedding, Mistral's video model included, scored about 3 / 10, barely above blind guessing (2).
   Plain optical flow, which just measures how the pixels move, got **8.8 / 10**, and told zoom in
   from zoom out every time; Mistral's video model did that half the time, a coin flip.
 - **Colour look:** Mistral's *image* average did best (9.0), but its *video* model (6.5) lost to a
