@@ -506,23 +506,6 @@ timeline cannot be cut on directly.
 
 <div class="page-break"></div>
 
-### Reality check on real labelled videos
-
-The answers come from the datasets' own labels, not from us. 2 clips each: a reality check, too few for a verdict.
-
-| Clip | Answer key | Ours | Gemini |
-|---|---|---|---|
-| BBC Planet Earth, episode 1 | 4 real cuts (BBC labels) | 4 of 4, exact frame | 3 found, 1 on the exact frame |
-| BBC Planet Earth, episode 2 | 4 real cuts | 4 of 4, exact frame | 4 found, 1 on the exact frame |
-| Perception Test phone video 1 | single take, 8 sound events | **0 false cuts**; 3 of 8 sounds | **10 invented cuts**; **7 of 8** sounds |
-| Perception Test phone video 2 | single take, 10 sound events | 0 false cuts; 3 of 10 sounds | 0 false cuts; **8 of 10** sounds |
-
-On real footage our cut finder held up (8 of 8 exact). Gemini split one continuous take into a new
-"shot" for every action. But Gemini found far more real sounds (15 of 18 against our 6): our sound
-tool is the weakest part of the analyser.
-
-<div class="page-break"></div>
-
 ## All results in one place
 
 ### Finding cuts
