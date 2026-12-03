@@ -555,10 +555,3 @@ timeline cannot be cut on directly.
 | The first decision script left out the cost and failure limits | added before deciding; it changed one verdict |
 | The test clips were too easy: almost every setting scored 9.5-10 | harder clips built; still mostly ties, which is why the cheaper options won |
 
-## Next
-
-1. **Sounds**: Gemini found 15 of 18 real sounds, ours 6. Test a better local sound tool, or ask
-   Claude about sounds from the audio.
-2. **Harder description tests** (small objects, counts, actions), with more real labelled footage.
-3. The **wide room shots** on the podcast: send Claude a sharper frame, or use B + Opus there.
-4. The **server and the four screens**.
