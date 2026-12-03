@@ -394,11 +394,18 @@ right   = closest.property == clip.property               # e.g. both "zoom in"
 
 <div class="diagram">FIG:embed-results</div>
 
-**How to read this chart.** Each bar answers: *when the method picks "the clip most like this one",
-does that clip have the same property?* For every test clip (e.g. *surf zoom in*), the method finds
-the closest clip among those made from the other 9 stills, and code checks if it is also a *zoom in*.
-Right → counts; wrong → does not. The bar is how many were right, out of 10. With 5 camera moves,
-blind guessing would score **2**.
+**How the grade is made.** Each method takes the same test, clip by clip:
+
+1. **Embed:** the method turns every clip into its list of numbers (its fingerprint).
+2. **Search:** for one test clip, e.g. *surf zoom in*, find the clip with the closest fingerprint,
+   only among clips made from the other 9 stills.
+3. **Check:** does that closest clip have the same property? *bike zoom in* → **right** ✓;
+   *bike pan left* → **wrong** ✗.
+4. **Grade:** the share of test clips that were right, × 10.
+
+Example, camera moves (50 clips): Mistral's video model was right on **16** of 50 → **3.2**;
+optical flow on **44** of 50 → **8.8**. With 5 camera moves, blind guessing would be right 1 time in 5,
+a grade of **2**. So a grade near 2 means the method did not see the camera move at all.
 
 **What happened.**
 
