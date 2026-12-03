@@ -443,7 +443,37 @@ answer = client.models.generate_content(
 frame = round(answer.shots[1].start_s * 25)          # seconds -> frames, by code
 ```
 
-**18 built clips, four criteria, grades out of 10:**
+### The four criteria, and how each is graded
+
+The four criteria come from the research question. Each answers one thing an editor cares about.
+For every clip, code compares each system's output with the answer key and gives a grade out of 10.
+
+| Criterion | What it asks | How code grades it |
+|---|---|---|
+| **Completeness** | Did it find everything that is in the clip? | For each kind of thing (cuts, words, texts, sounds): the share found, *anywhere within 1 second*. Then the average. |
+| **Temporal accuracy** | Of what it found, is it at the right moment? | Of the things found: the share on the exact moment (a cut within 2 frames, a word within 3-5). Then the average. |
+| **Editing usefulness** | Could an editor cut on it directly? | The average of: no broken items (an end before its start), shots that cover the video with no gaps or overlaps, and editing questions code asks, such as *"on which frame does the word harbour start?"* or *"which shots are shorter than 1 second?"* |
+| **Understanding** | Did it get *what* is in the clip? | The same description checks as in Step 6: the right colour and count, the text, the speaker, the shot type. |
+
+**One clip worked out (`action-02`).** 21 real cuts, 9 spoken words, 2 texts, 2 sound effects.
+
+| | Ours | Gemini |
+|---|---|---|
+| Cuts found at all (within 1 s) | 19 of 21 | 13 of 21 |
+| ...of those, on the exact frame (±2) | **19 of 19** | **1 of 13** |
+| Words heard | 8 of 9 | 7 of 9 |
+| Texts found | 2 of 2 | 2 of 2 |
+| Sound effects found | 1 of 2 | **2 of 2** |
+| **Completeness** (average of the found-shares) | 8.2 | 8.5 |
+| **Temporal accuracy** (average of the on-time shares) | **8.1** | 4.7 |
+
+So on this clip Gemini found slightly more overall (completeness), but almost none of its cuts were
+on the right frame (temporal accuracy). Then the clip-by-clip rule from *How We Grade* decides each
+criterion over all 18 clips: a system is **clearly better** only if it wins enough clips.
+
+<div class="page-break"></div>
+
+### The results on all 18 clips (grades out of 10)
 
 | Criterion | Plain question | Ours | Gemini | Clip wins | Verdict |
 |---|---|---|---|---|---|
