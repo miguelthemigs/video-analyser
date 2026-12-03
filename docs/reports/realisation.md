@@ -361,8 +361,22 @@ what we already have?**
 
 <div class="diagram">FIG:embed-clips</div>
 
-**The trick that keeps it honest:** a clip is only compared with references made from *other* stills,
-so a match has to come from the camera move or the colour, not from recognising the same picture.
+**The trick that keeps it honest: never compare a clip with its own picture.**
+
+Each of the 10 stills was turned into all 5 camera moves. So the surf still exists as *surf static*,
+*surf pan left*, *surf pan right*, *surf zoom in* and *surf zoom out*. Those five clips show the same
+waves, so any model finds them very similar, whatever the camera does.
+
+Suppose we test *surf zoom in* and let it be compared with everything:
+
+| Compared with | Closest match | What it proves |
+|---|---|---|
+| all clips, including the other surf clips | *surf static* (same waves) | nothing: it matched the **picture**, not the move |
+| only clips made from the **other 9 stills** | e.g. *bike zoom in* | the model saw the **zoom**: a bike and a wave look nothing alike |
+
+So every clip is compared only with clips made from *other* stills. The only thing it can then have
+in common with the right answer is the camera move (or, in the colour test, the colour look). A model
+that just recognises pictures falls to chance, which is what happened.
 
 **Four ways of turning a clip into numbers** were compared, all scored by the same code:
 
