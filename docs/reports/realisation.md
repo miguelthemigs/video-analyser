@@ -457,10 +457,15 @@ For every clip, code compares each system's output with the answer key and gives
 
 **One clip worked out (`action-02`).** 21 real cuts, 9 spoken words, 2 texts, 2 sound effects.
 
+*Noticed* is not the same as *on time*. Example: the real cut is at frame 108. Gemini said frame
+118, so it noticed the cut but put it 10 frames (0.4 s) late. That counts for completeness, not for
+temporal accuracy. Of Gemini's 13 noticed cuts, only one (frame 390) was on the exact frame; the
+others were 3 to 17 frames off.
+
 | | Ours | Gemini |
 |---|---|---|
-| Cuts found at all (within 1 s) | 19 of 21 | 13 of 21 |
-| ...of those, on the exact frame (±2) | **19 of 19** | **1 of 13** |
+| Real cuts it noticed (even if a bit early or late) | 19 of 21 | 13 of 21 |
+| Of the cuts it noticed, how many at the exact moment (within 2 frames) | **all 19** | **only 1** |
 | Words heard | 8 of 9 | 7 of 9 |
 | Texts found | 2 of 2 | 2 of 2 |
 | Sound effects found | 1 of 2 | **2 of 2** |
@@ -470,8 +475,6 @@ For every clip, code compares each system's output with the answer key and gives
 So on this clip Gemini found slightly more overall (completeness), but almost none of its cuts were
 on the right frame (temporal accuracy). Then the clip-by-clip rule from *How We Grade* decides each
 criterion over all 18 clips: a system is **clearly better** only if it wins enough clips.
-
-<div class="page-break"></div>
 
 ### The results on all 18 clips (grades out of 10)
 
